@@ -80,6 +80,7 @@ extern unsigned short vt100_graphics[32];
 
 class ScreenWindow;
 class ScrollBar;
+class SmoothScrollTicker;
 
 /**
  * A widget which displays output from a terminal emulation and sends input keypresses and mouse activity
@@ -110,6 +111,7 @@ class KONSOLEPRIVATE_EXPORT TerminalDisplay : public QQuickPaintedItem
    Q_PROPERTY(bool enableItalic         READ getItalicEnabled WRITE setItalicEnabled NOTIFY italicEnabledChanged )
    Q_PROPERTY(bool fullCursorHeight     READ fullCursorHeight WRITE setFullCursorHeight NOTIFY fullCursorHeightChanged)
    Q_PROPERTY(bool blinkingCursor       READ blinkingCursor   WRITE setBlinkingCursor NOTIFY blinkingCursorStateChanged)
+   Q_PROPERTY(int smoothScrollDuration  READ smoothScrollDuration WRITE setSmoothScrollDuration NOTIFY smoothScrollDurationChanged)
    Q_PROPERTY(bool antialiasText        READ antialias       WRITE setAntialias)
    Q_PROPERTY(QStringList availableColorSchemes READ availableColorSchemes NOTIFY availableColorSchemesChanged)
    Q_PROPERTY(bool useFBORendering      READ useFBORendering WRITE setUseFBORendering)
@@ -213,6 +215,13 @@ public:
 
     /** Returns true if the cursor is set to blink or false otherwise. */
     bool blinkingCursor() { return _hasBlinkingCursor; }
+
+    /**
+     * Duration in milliseconds of the animation that slides scrolled regions
+     * of the screen into their new position. 0 disables smooth scrolling.
+     */
+    int smoothScrollDuration() const { return _smoothScrollDuration; }
+    void setSmoothScrollDuration(int duration);
     /** Specifies whether or not the cursor blinks. */
     void setBlinkingCursor(bool blink);
 
@@ -677,6 +686,7 @@ signals:
     void colorSchemeChanged();
     void fullCursorHeightChanged();
     void blinkingCursorStateChanged();
+    void smoothScrollDurationChanged();
     void boldIntenseChanged();
     void italicEnabledChanged();
 
@@ -811,6 +821,34 @@ private:
     // shows the multiline prompt
     bool multilineConfirmation(const QString& text);
 
+    // -- Smooth scrolling --
+
+    friend class SmoothScrollTicker;
+
+    // A rectangle of the screen whose content is sliding vertically.
+    // 'strip' holds the rows the animation scrolls through: the visible
+    // window starts at strip row 'position' and the animation ends when it
+    // reaches strip row 'target', which always mirrors the current image.
+    struct ScrollAnimation
+    {
+        QRect cells;
+        QVector<Character> strip;
+        qreal position = 0;
+        int target = 0;
+
+        int stripRows() const { return strip.size() / cells.width(); }
+        Character* stripRow(int row) { return strip.data() + row * cells.width(); }
+    };
+
+    // starts or extends animations for the regions which scroll between
+    // the current _image and newImage
+    void detectSmoothScroll(const Character* newImage, int lines, int columns);
+    void advanceSmoothScroll(int elapsed);
+    void stopSmoothScroll();
+    void trimScrollAnimation(ScrollAnimation& animation);
+    QRect scrollAnimationRect(const ScrollAnimation& animation) const;
+    void drawScrollAnimation(QPainter& painter, const ScrollAnimation& animation);
+
     void calcGeometry();
     void propagateSize();
     void updateImageSize();
@@ -876,6 +914,11 @@ private:
 
     int _imageSize;
     QVector<LineProperty> _lineProperties;
+
+    int _smoothScrollDuration;
+    QVector<ScrollAnimation> _scrollAnimations;
+    SmoothScrollTicker* _smoothScrollTicker;
+    QVector<Character> _scrollPaintImage;
 
     ColorEntry _colorTable[TABLE_COLORS];
     uint _randomSeed;
