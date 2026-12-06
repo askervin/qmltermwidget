@@ -1,0 +1,352 @@
+{
+"description": "bash printing output at the bottom of the screen",
+"lines": 24,
+"columns": 80,
+"events": [
+{
+"t": 2.97,
+"out": "JCA="
+},
+{
+"t": 505.55,
+"action": "type 'seq 100'",
+"expect": []
+},
+{
+"t": 505.81,
+"out": "cw=="
+},
+{
+"t": 566.07,
+"action": "type 'seq 100'",
+"expect": []
+},
+{
+"t": 566.23,
+"out": "ZQ=="
+},
+{
+"t": 626.49,
+"action": "type 'seq 100'",
+"expect": []
+},
+{
+"t": 626.67,
+"out": "cQ=="
+},
+{
+"t": 686.92,
+"action": "type 'seq 100'",
+"expect": []
+},
+{
+"t": 687.12,
+"out": "IA=="
+},
+{
+"t": 747.37,
+"action": "type 'seq 100'",
+"expect": []
+},
+{
+"t": 747.57,
+"out": "MQ=="
+},
+{
+"t": 807.83,
+"action": "type 'seq 100'",
+"expect": []
+},
+{
+"t": 808.02,
+"out": "MA=="
+},
+{
+"t": 868.3,
+"action": "type 'seq 100'",
+"expect": []
+},
+{
+"t": 868.49,
+"out": "MA=="
+},
+{
+"t": 1230.08,
+"action": "run 'seq 100'",
+"expect": null
+},
+{
+"t": 1230.29,
+"out": "DQo="
+},
+{
+"t": 1232.39,
+"out": "MQ0KMg0KMw0KNA0KNQ0KNg0KNw0KOA0KOQ0KMTANCjExDQoxMg0KMTMNCjE0DQoxNQ0KMTYNCjE3DQoxOA0KMTkNCjIwDQoyMQ0KMjINCjIzDQoyNA0KMjUNCjI2DQoyNw0KMjgNCjI5DQozMA0KMzENCjMyDQozMw0KMzQNCjM1DQozNg0KMzcNCjM4DQozOQ0KNDANCjQxDQo0Mg0KNDMNCjQ0DQo0NQ0KNDYNCjQ3DQo0OA0KNDkNCjUwDQo1MQ0KNTINCjUzDQo1NA0KNTUNCjU2DQo1Nw0KNTgNCjU5DQo2MA0KNjENCjYyDQo2Mw0KNjQNCjY1DQo2Ng0KNjcNCjY4DQo2OQ0KNzANCjcxDQo3Mg0KNzMNCjc0DQo3NQ0KNzYNCjc3DQo3OA0KNzkNCjgwDQo4MQ0KODINCjgzDQo4NA0KODUNCjg2DQo4Nw0KODgNCjg5DQo5MA0KOTENCjkyDQo5Mw0KOTQNCjk1DQo5Ng0KOTcNCjk4DQo5OQ0KMTAwDQo="
+},
+{
+"t": 1232.72,
+"out": "JCA="
+},
+{
+"t": 1634.48,
+"action": "type 'seq 5'",
+"expect": []
+},
+{
+"t": 1634.75,
+"out": "cw=="
+},
+{
+"t": 1695.09,
+"action": "type 'seq 5'",
+"expect": []
+},
+{
+"t": 1695.3,
+"out": "ZQ=="
+},
+{
+"t": 1755.61,
+"action": "type 'seq 5'",
+"expect": []
+},
+{
+"t": 1755.86,
+"out": "cQ=="
+},
+{
+"t": 1816.2,
+"action": "type 'seq 5'",
+"expect": []
+},
+{
+"t": 1816.42,
+"out": "IA=="
+},
+{
+"t": 1876.75,
+"action": "type 'seq 5'",
+"expect": []
+},
+{
+"t": 1876.97,
+"out": "NQ=="
+},
+{
+"t": 2238.84,
+"action": "run 'seq 5'",
+"expect": [
+{
+"shift": 6,
+"top": 0,
+"bottom": 23,
+"left": 0,
+"right": 79
+}
+]
+},
+{
+"t": 2239.06,
+"out": "DQo="
+},
+{
+"t": 2240.7,
+"out": "MQ0KMg0KMw0KNA0KNQ0K"
+},
+{
+"t": 2240.97,
+"out": "JCA="
+},
+{
+"t": 2642.73,
+"action": "type 'echo hi'",
+"expect": []
+},
+{
+"t": 2642.98,
+"out": "ZQ=="
+},
+{
+"t": 2703.25,
+"action": "type 'echo hi'",
+"expect": []
+},
+{
+"t": 2703.43,
+"out": "Yw=="
+},
+{
+"t": 2763.69,
+"action": "type 'echo hi'",
+"expect": []
+},
+{
+"t": 2763.89,
+"out": "aA=="
+},
+{
+"t": 2824.15,
+"action": "type 'echo hi'",
+"expect": []
+},
+{
+"t": 2824.34,
+"out": "bw=="
+},
+{
+"t": 2884.62,
+"action": "type 'echo hi'",
+"expect": []
+},
+{
+"t": 2884.81,
+"out": "IA=="
+},
+{
+"t": 2945.07,
+"action": "type 'echo hi'",
+"expect": []
+},
+{
+"t": 2945.26,
+"out": "aA=="
+},
+{
+"t": 3005.53,
+"action": "type 'echo hi'",
+"expect": []
+},
+{
+"t": 3005.73,
+"out": "aQ=="
+},
+{
+"t": 3367.25,
+"action": "run 'echo hi'",
+"expect": [
+{
+"shift": 2,
+"top": 0,
+"bottom": 23,
+"left": 0,
+"right": 79
+}
+]
+},
+{
+"t": 3367.46,
+"out": "DQpoaQ0K"
+},
+{
+"t": 3367.51,
+"out": "JCA="
+},
+{
+"t": 3769.29,
+"action": "type 'clear'",
+"expect": []
+},
+{
+"t": 3769.52,
+"out": "Yw=="
+},
+{
+"t": 3829.8,
+"action": "type 'clear'",
+"expect": []
+},
+{
+"t": 3830.0,
+"out": "bA=="
+},
+{
+"t": 3890.26,
+"action": "type 'clear'",
+"expect": []
+},
+{
+"t": 3890.45,
+"out": "ZQ=="
+},
+{
+"t": 3950.73,
+"action": "type 'clear'",
+"expect": []
+},
+{
+"t": 3950.93,
+"out": "YQ=="
+},
+{
+"t": 4011.2,
+"action": "type 'clear'",
+"expect": []
+},
+{
+"t": 4011.4,
+"out": "cg=="
+},
+{
+"t": 4373.09,
+"action": "run 'clear'",
+"expect": []
+},
+{
+"t": 4373.3,
+"out": "DQo="
+},
+{
+"t": 4376.34,
+"out": "G1tIG1syShtbM0o="
+},
+{
+"t": 4376.6,
+"out": "JCA="
+},
+{
+"t": 4778.34,
+"action": "type 'exit'",
+"expect": []
+},
+{
+"t": 4778.58,
+"out": "ZQ=="
+},
+{
+"t": 4838.83,
+"action": "type 'exit'",
+"expect": []
+},
+{
+"t": 4839.05,
+"out": "eA=="
+},
+{
+"t": 4899.39,
+"action": "type 'exit'",
+"expect": []
+},
+{
+"t": 4899.6,
+"out": "aQ=="
+},
+{
+"t": 4959.96,
+"action": "type 'exit'",
+"expect": []
+},
+{
+"t": 4960.18,
+"out": "dA=="
+},
+{
+"t": 5322.01,
+"action": "exit",
+"expect": null
+},
+{
+"t": 5322.25,
+"out": "DQpleGl0DQo="
+}
+]
+}

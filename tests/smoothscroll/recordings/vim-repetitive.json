@@ -1,0 +1,830 @@
+{
+"description": "vim showing text which repeats every eight lines",
+"lines": 24,
+"columns": 80,
+"events": [
+{
+"t": 3.7,
+"out": "G1s/MTA0OWgbWzIyOzA7MHQbWz40OzJtG1s/MWgbPRtbPzIwMDRoG1s/MTAwNGgbWzE7MjRyG1s/MTJoG1s/MTJsG1syMjsydBtbMjI7MXQ="
+},
+{
+"t": 3.87,
+"out": "G1syN20bWzIzbRtbMjltG1ttG1tIG1syShtbPzI1bBtbMjQ7MUgiY29kZS5jIg=="
+},
+{
+"t": 3.94,
+"out": "IDQ4MEwsIDc2NjBC"
+},
+{
+"t": 3.96,
+"out": "G1syOzFI4pa9G1s2bhtbMjsxSCAgG1szOzFIG1B6ehtcG1swJW0bWzZuG1szOzFIICAgICAgICAgICAbWzE7MUg="
+},
+{
+"t": 3.98,
+"out": "G1s+YxtdMTA7PwcbXTExOz8H"
+},
+{
+"t": 4.25,
+"out": "G1sxOzFIaW50IGZ1bmN0aW9uXzAoaW50IHZhbHVlKQ0KextbMjsySBtbSxtbMzsxSCAgICBpbnQgcmVzdWx0ID0gdmFsdWUgKiAwICsgMzsbWzM7MzJIG1tLG1s0OzVIaWYgKHJlc3VsdCA+IDEwMCkbWzU7OUhyZXN1bHQgLT0gNDI7DQogICAgcmV0dXJuIHJlc3VsdDsNCn0NCg0KaW50IGZ1bmN0aW9uXzEoaW50IHZhbHVlKQ0Kew0KICAgIGludCByZXN1bHQgPSB2YWx1ZSAqIDEgKyAzOw0KICAgIGlmIChyZXN1bHQgPiAxMDApG1sxMzs5SHJlc3VsdCAtPSA0MjsNCiAgICByZXR1cm4gcmVzdWx0Ow0KfQ0KDQppbnQgZnVuY3Rpb25fMihpbnQgdmFsdWUpDQp7DQogICAgaW50IHJlc3VsdCA9IHZhbHVlICogMiArIDM7DQogICAgaWYgKHJlc3VsdCA+IDEwMCkbWzIxOzlIcmVzdWx0IC09IDQyOw0KICAgIHJldHVybiByZXN1bHQ7DQp9G1syNDs2M0gxLDEbWzExQ1RvcBtbMTsxSBtbPzI1aBtbPzRt"
+},
+{
+"t": 1512.09,
+"action": "ctrl-e",
+"expect": [
+{
+"shift": "document",
+"top": 0,
+"bottom": 22,
+"left": 0,
+"right": 79
+}
+]
+},
+{
+"t": 1512.42,
+"out": "G1s/MjVsG1syNDs1M0heRRtbMTsxSBtbMjQ7NTNIICAbWzE7MUgbWzE7MjNyG1syMzsxSA0KG1sxOzI0chtbMjQ7MUgbW0sbWzI0OzYzSDIsMRtbMTJDMCUbWzE7MUgbWz8yNWg="
+},
+{
+"t": 1914.69,
+"action": "ctrl-e",
+"expect": [
+{
+"shift": "document",
+"top": 0,
+"bottom": 22,
+"left": 0,
+"right": 79
+}
+]
+},
+{
+"t": 1914.9,
+"out": "G1s/MjVsG1syNDs1M0heRRtbMTsxSBtbMjQ7NTNIICAbWzE7MUgbWzE7MjNyG1syMzsxSA0KG1sxOzI0chtbMjM7MUhpbnQgZnVuY3Rpb25fMyhpbnQgdmFsdWUpG1syNDs2M0gbW0sbWzI0OzYzSDMsMRtbMTJDMCUbWzE7MUgbWz8yNWg="
+},
+{
+"t": 2317.03,
+"action": "ctrl-y",
+"expect": [
+{
+"shift": "document",
+"top": 0,
+"bottom": 22,
+"left": 0,
+"right": 79
+}
+]
+},
+{
+"t": 2317.27,
+"out": "G1s/MjVsG1syNDs1M0heWRtbMTsxSBtbMjQ7NTNIICAbWzI7MUgbWzE7MjNyG1sxOzFIG1tMG1sxOzI0chtbMTsxSHsbWzI0OzYzSBtbSxtbMjQ7NjNIMywxG1sxMkMwJRtbMjsxSBtbPzI1aA=="
+},
+{
+"t": 2719.36,
+"action": "j",
+"expect": []
+},
+{
+"t": 2719.56,
+"out": "G1s/MjVsG1syNDs1M0hqG1syOzFIG1syNDs1M0ggG1szOzFIG1syNDs2M0g0G1szOzFIG1s/MjVo"
+},
+{
+"t": 3121.69,
+"action": "ctrl-d",
+"expect": [
+{
+"shift": "document",
+"top": 0,
+"bottom": 22,
+"left": 0,
+"right": 79
+}
+]
+},
+{
+"t": 3121.91,
+"out": "G1s/MjVsG1syNDs1M0heRBtbMzsxSA=="
+},
+{
+"t": 3121.97,
+"out": "G1syNDs1M0ggIBtbMzsxSBtbMTsyM3IbWzE7MUgbWzExTRtbMTsyNHIbWzEzOzFIaW50IGZ1bmN0aW9uXzMoaW50IHZhbHVlKQ0Kew0KICAgIGludCByZXN1bHQgPSB2YWx1ZSAqIDMgKyAzOw0KICAgIGlmIChyZXN1bHQgPiAxMDApG1sxNzs5SHJlc3VsdCAtPSA0MjsNCiAgICByZXR1cm4gcmVzdWx0Ow0KfQ0KDQppbnQgZnVuY3Rpb25fNChpbnQgdmFsdWUpDQp7DQogICAgaW50IHJlc3VsdCA9IHZhbHVlICogNCArIDM7G1syNDs2M0gbW0sbWzI0OzYzSDE1LDEbWzExQzIlG1szOzFIG1s/MjVo"
+},
+{
+"t": 3524.09,
+"action": "ctrl-u",
+"expect": [
+{
+"shift": "document",
+"top": 0,
+"bottom": 22,
+"left": 0,
+"right": 79
+}
+]
+},
+{
+"t": 3524.31,
+"out": "G1s/MjVsG1syNDs1M0heVRtbMzsxSA=="
+},
+{
+"t": 3524.39,
+"out": "G1syNDs1M0ggIBtbMzs1SBtbMTsyM3IbWzE7MUgbWzExTBtbMTsyNHIbWzE7MUh7DQogICAgaW50IHJlc3VsdCA9IHZhbHVlICogMCArIDM7DQogICAgaWYgKHJlc3VsdCA+IDEwMCkbWzQ7OUhyZXN1bHQgLT0gNDI7DQogICAgcmV0dXJuIHJlc3VsdDsNCn0NCg0KaW50IGZ1bmN0aW9uXzEoaW50IHZhbHVlKQ0Kew0KICAgIGludCByZXN1bHQgPSB2YWx1ZSAqIDEgKyAzOw0KICAgIGlmIChyZXN1bHQgPiAxMDApG1syNDs2M0gbW0sbWzI0OzYzSDQsNRtbMTJDMCUbWzM7NUgbWz8yNWg="
+},
+{
+"t": 3926.51,
+"action": "ctrl-f",
+"expect": [
+{
+"shift": "document",
+"top": 0,
+"bottom": 22,
+"left": 0,
+"right": 79
+}
+]
+},
+{
+"t": 3926.69,
+"out": "G1s/MjVsG1syNDs1M0heRhtbMzs1SA=="
+},
+{
+"t": 3926.89,
+"out": "G1syNDs1M0ggIBtbMTsxSBtbMjdtG1syM20bWzI5bRtbbRtbMTsxSH0bWzE7MkgbW0sbWzI7MUgbW0sbWzM7MUhpbnQgZnVuY3Rpb25fMyhpbnQgdmFsdWUpG1szOzI2SBtbSxtbNDsxSHsbWzQ7MkgbW0sbWzU7MUggICAgaW50IHJlc3VsdCA9IHZhbHVlICogMyArIDM7G1s1OzMySBtbSxtbNjsxSCAgICBpZiAocmVzdWx0ID4gMTAwKRtbNjsyMkgbW0sbWzc7MUggICAgICAgIHJlc3VsdCAtPSA0MjsbWzc7MjJIG1tLG1s4OzFIICAgIHJldHVybiByZXN1bHQ7G1s4OzE5SBtbSxtbOTsxSH0bWzk7MkgbW0sbWzEwOzFIG1tLG1sxMTsxSGludCBmdW5jdGlvbl80KGludCB2YWx1ZSkbWzExOzI2SBtbSxtbMTI7MUh7G1sxMjsySBtbSxtbMTM7MUggICAgaW50IHJlc3VsdCA9IHZhbHVlICogNCArIDM7G1sxMzszMkgbW0sbWzE0OzFIICAgIGlmIChyZXN1bHQgPiAxMDApG1sxNDsyMkgbW0sbWzE1OzFIICAgICAgICByZXN1bHQgLT0gNDI7G1sxNTsyMkgbW0sbWzE2OzFIICAgIHJldHVybiByZXN1bHQ7G1sxNjsxOUgbW0sbWzE3OzFIfRtbMTc7MkgbW0sbWzE4OzFIG1tLG1sxOTsxSGludCBmdW5jdGlvbl81KGludCB2YWx1ZSkbWzE5OzI2SBtbSxtbMjA7MUh7G1syMDsySBtbSxtbMjE7MUggICAgaW50IHJlc3VsdCA9IHZhbHVlICogNSArIDM7G1syMTszMkgbW0sbWzIyOzFIICAgIGlmIChyZXN1bHQgPiAxMDApG1syMjsyMkgbW0sbWzIzOzFIICAgICAgICByZXN1bHQgLT0gNDI7G1syMzsyMkgbW0sbWzI0OzFIG1tLG1syNDs2M0gyMywxG1sxMUM0JRtbMTsxSBtbPzI1aA=="
+},
+{
+"t": 4328.95,
+"action": "ctrl-f",
+"expect": [
+{
+"shift": "document",
+"top": 0,
+"bottom": 22,
+"left": 0,
+"right": 79
+}
+]
+},
+{
+"t": 4329.13,
+"out": "G1s/MjVsG1syNDs1M0heRhtbMTsxSA=="
+},
+{
+"t": 4329.3,
+"out": "G1syNDs1M0ggIBtbMTs1SBtbMjdtG1syM20bWzI5bRtbbRtbMTsxSCAgICBpZiAocmVzdWx0ID4gMTAwKRtbMTsyMkgbW0sbWzI7MUggICAgICAgIHJlc3VsdCAtPSA0MjsbWzI7MjJIG1tLG1szOzFIICAgIHJldHVybiByZXN1bHQ7G1szOzE5SBtbSxtbNDsxSH0bWzQ7MkgbW0sbWzU7MUgbW0sbWzY7MUhpbnQgZnVuY3Rpb25fNihpbnQgdmFsdWUpG1s2OzI2SBtbSxtbNzsxSHsbWzc7MkgbW0sbWzg7MUggICAgaW50IHJlc3VsdCA9IHZhbHVlICogNiArIDM7G1s4OzMySBtbSxtbOTsxSCAgICBpZiAocmVzdWx0ID4gMTAwKRtbOTsyMkgbW0sbWzEwOzFIICAgICAgICByZXN1bHQgLT0gNDI7G1sxMDsyMkgbW0sbWzExOzFIICAgIHJldHVybiByZXN1bHQ7G1sxMTsxOUgbW0sbWzEyOzFIfRtbMTI7MkgbW0sbWzEzOzFIG1tLG1sxNDsxSGludCBmdW5jdGlvbl83KGludCB2YWx1ZSkbWzE0OzI2SBtbSxtbMTU7MUh7G1sxNTsySBtbSxtbMTY7MUggICAgaW50IHJlc3VsdCA9IHZhbHVlICogNyArIDM7G1sxNjszMkgbW0sbWzE3OzFIICAgIGlmIChyZXN1bHQgPiAxMDApG1sxNzsyMkgbW0sbWzE4OzFIICAgICAgICByZXN1bHQgLT0gNDI7G1sxODsyMkgbW0sbWzE5OzFIICAgIHJldHVybiByZXN1bHQ7G1sxOTsxOUgbW0sbWzIwOzFIfRtbMjA7MkgbW0sbWzIxOzFIG1tLG1syMjsxSGludCBmdW5jdGlvbl84KGludCB2YWx1ZSkbWzIyOzI2SBtbSxtbMjM7MUh7G1syMzsySBtbSxtbMjQ7MUgbW0sbWzI0OzYzSDQ0LDUbWzExQzklG1sxOzVIG1s/MjVo"
+},
+{
+"t": 4731.23,
+"action": "ctrl-f",
+"expect": [
+{
+"shift": "document",
+"top": 0,
+"bottom": 22,
+"left": 0,
+"right": 79
+}
+]
+},
+{
+"t": 4731.45,
+"out": "G1s/MjVsG1syNDs1M0heRhtbMTs1SA=="
+},
+{
+"t": 4731.64,
+"out": "G1syNDs1M0ggIBtbMTsxSBtbMjdtG1syM20bWzI5bRtbbRtbMTsxSGludCBmdW5jdGlvbl84KGludCB2YWx1ZSkbWzE7MjZIG1tLG1syOzFIextbMjsySBtbSxtbMzsxSCAgICBpbnQgcmVzdWx0ID0gdmFsdWUgKiA4ICsgMzsbWzM7MzJIG1tLG1s0OzFIICAgIGlmIChyZXN1bHQgPiAxMDApG1s0OzIySBtbSxtbNTsxSCAgICAgICAgcmVzdWx0IC09IDQyOxtbNTsyMkgbW0sbWzY7MUggICAgcmV0dXJuIHJlc3VsdDsbWzY7MTlIG1tLG1s3OzFIfRtbNzsySBtbSxtbODsxSBtbSxtbOTsxSGludCBmdW5jdGlvbl85KGludCB2YWx1ZSkbWzk7MjZIG1tLG1sxMDsxSHsbWzEwOzJIG1tLG1sxMTsxSCAgICBpbnQgcmVzdWx0ID0gdmFsdWUgKiA5ICsgMzsbWzExOzMySBtbSxtbMTI7MUggICAgaWYgKHJlc3VsdCA+IDEwMCkbWzEyOzIySBtbSxtbMTM7MUggICAgICAgIHJlc3VsdCAtPSA0MjsbWzEzOzIySBtbSxtbMTQ7MUggICAgcmV0dXJuIHJlc3VsdDsbWzE0OzE5SBtbSxtbMTU7MUh9G1sxNTsySBtbSxtbMTY7MUgbW0sbWzE3OzFIaW50IGZ1bmN0aW9uXzEwKGludCB2YWx1ZSkbWzE3OzI3SBtbSxtbMTg7MUh7G1sxODsySBtbSxtbMTk7MUggICAgaW50IHJlc3VsdCA9IHZhbHVlICogMTAgKyAzOxtbMTk7MzNIG1tLG1syMDsxSCAgICBpZiAocmVzdWx0ID4gMTAwKRtbMjA7MjJIG1tLG1syMTsxSCAgICAgICAgcmVzdWx0IC09IDQyOxtbMjE7MjJIG1tLG1syMjsxSCAgICByZXR1cm4gcmVzdWx0OxtbMjI7MTlIG1tLG1syMzsxSH0bWzIzOzJIG1tLG1syNDsxSBtbSxtbMjQ7NjNINjUsMRtbMTBDMTQlG1sxOzFIG1s/MjVo"
+},
+{
+"t": 5133.59,
+"action": "ctrl-f",
+"expect": [
+{
+"shift": "document",
+"top": 0,
+"bottom": 22,
+"left": 0,
+"right": 79
+}
+]
+},
+{
+"t": 5133.8,
+"out": "G1s/MjVsG1syNDs1M0heRhtbMTsxSA=="
+},
+{
+"t": 5133.97,
+"out": "G1syNDs1M0ggIBtbMTs1SBtbMjdtG1syM20bWzI5bRtbbRtbMTsxSCAgICByZXR1cm4gcmVzdWx0OxtbMTsxOUgbW0sbWzI7MUh9G1syOzJIG1tLG1szOzFIG1tLG1s0OzFIaW50IGZ1bmN0aW9uXzExKGludCB2YWx1ZSkbWzQ7MjdIG1tLG1s1OzFIextbNTsySBtbSxtbNjsxSCAgICBpbnQgcmVzdWx0ID0gdmFsdWUgKiAxMSArIDM7G1s2OzMzSBtbSxtbNzsxSCAgICBpZiAocmVzdWx0ID4gMTAwKRtbNzsyMkgbW0sbWzg7MUggICAgICAgIHJlc3VsdCAtPSA0MjsbWzg7MjJIG1tLG1s5OzFIICAgIHJldHVybiByZXN1bHQ7G1s5OzE5SBtbSxtbMTA7MUh9G1sxMDsySBtbSxtbMTE7MUgbW0sbWzEyOzFIaW50IGZ1bmN0aW9uXzEyKGludCB2YWx1ZSkbWzEyOzI3SBtbSxtbMTM7MUh7G1sxMzsySBtbSxtbMTQ7MUggICAgaW50IHJlc3VsdCA9IHZhbHVlICogMTIgKyAzOxtbMTQ7MzNIG1tLG1sxNTsxSCAgICBpZiAocmVzdWx0ID4gMTAwKRtbMTU7MjJIG1tLG1sxNjsxSCAgICAgICAgcmVzdWx0IC09IDQyOxtbMTY7MjJIG1tLG1sxNzsxSCAgICByZXR1cm4gcmVzdWx0OxtbMTc7MTlIG1tLG1sxODsxSH0bWzE4OzJIG1tLG1sxOTsxSBtbSxtbMjA7MUhpbnQgZnVuY3Rpb25fMTMoaW50IHZhbHVlKRtbMjA7MjdIG1tLG1syMTsxSHsbWzIxOzJIG1tLG1syMjsxSCAgICBpbnQgcmVzdWx0ID0gdmFsdWUgKiAxMyArIDM7G1syMjszM0gbW0sbWzIzOzFIICAgIGlmIChyZXN1bHQgPiAxMDApG1syMzsyMkgbW0sbWzI0OzFIG1tLG1syNDs2M0g4Niw1G1sxMEMxOCUbWzE7NUgbWz8yNWg="
+},
+{
+"t": 5535.86,
+"action": "ctrl-b",
+"expect": [
+{
+"shift": "document",
+"top": 0,
+"bottom": 22,
+"left": 0,
+"right": 79
+}
+]
+},
+{
+"t": 5536.07,
+"out": "G1s/MjVsG1syNDs1M0heQhtbMTs1SA=="
+},
+{
+"t": 5536.24,
+"out": "G1syNDs1M0ggIBtbMjM7MUgbWzE7MUhpbnQgZnVuY3Rpb25fOChpbnQgdmFsdWUpDQp7DQogICAgaW50IHJlc3VsdCA9IHZhbHVlICogOCArIDM7DQogICAgaWYgKHJlc3VsdCA+IDEwMCkbWzQ7MjJIG1tLG1s1OzFIIBtbN0NyZXN1bHQgLT0gNDI7DQogICAgcmV0dXJuIHJlc3VsdDsbWzY7MTlIG1tLG1s3OzFIfRtbNzs1SBtbSxtbODs5SBtbSxtbOTsxSGludCBmdW5jdGlvbl85KGludCB2YWx1ZSkNCnsNCiAgICBpbnQgcmVzdWx0ID0gdmFsdWUgKiA5ICsgMzsNCiAgICBpZiAocmVzdWx0ID4gMTAwKRtbMTI7MjJIG1tLG1sxMzsxSCAbWzdDcmVzdWx0IC09IDQyOw0KICAgIHJldHVybiByZXN1bHQ7G1sxNDsxOUgbW0sbWzE1OzFIfRtbMTU7NUgbW0sbWzE2OzlIG1tLG1sxNzsxSGludCBmdW5jdGlvbl8xMChpbnQgdmFsdWUpDQp7DQogICAgaW50IHJlc3VsdCA9IHZhbHVlICogMTAgKyAzOw0KICAgIGlmIChyZXN1bHQgPiAxMDApG1syMDsyMkgbW0sbWzIxOzFIIBtbN0NyZXN1bHQgLT0gNDI7DQogICAgcmV0dXJuIHJlc3VsdDsbWzIyOzE5SBtbSxtbMjM7MUh9G1syMzs1SBtbSxtbMjQ7NjRINywxG1sxMUM0G1syMzsxSBtbPzI1aA=="
+},
+{
+"t": 5938.17,
+"action": "ctrl-b",
+"expect": [
+{
+"shift": "document",
+"top": 0,
+"bottom": 22,
+"left": 0,
+"right": 79
+}
+]
+},
+{
+"t": 5938.42,
+"out": "G1s/MjVsG1syNDs1M0heQhtbMjM7MUg="
+},
+{
+"t": 5938.61,
+"out": "G1syNDs1M0ggIBtbMjM7MUgbWzE7MUggICAgaWYgKHJlc3VsdCA+IDEwMCkbWzE7MjJIG1tLG1syOzFIIBtbN0NyZXN1bHQgLT0gNDI7DQogICAgcmV0dXJuIHJlc3VsdDsbWzM7MTlIG1tLG1s0OzFIfRtbNDs1SBtbSxtbNTs5SBtbSxtbNjsxSGludCBmdW5jdGlvbl82KGludCB2YWx1ZSkNCnsNCiAgICBpbnQgcmVzdWx0ID0gdmFsdWUgKiA2ICsgMzsNCiAgICBpZiAocmVzdWx0ID4gMTAwKRtbOTsyMkgbW0sbWzEwOzFIIBtbN0NyZXN1bHQgLT0gNDI7DQogICAgcmV0dXJuIHJlc3VsdDsbWzExOzE5SBtbSxtbMTI7MUh9G1sxMjs1SBtbSxtbMTM7OUgbW0sbWzE0OzFIaW50IGZ1bmN0aW9uXzcoaW50IHZhbHVlKQ0Kew0KICAgIGludCByZXN1bHQgPSB2YWx1ZSAqIDcgKyAzOw0KICAgIGlmIChyZXN1bHQgPiAxMDApG1sxNzsyMkgbW0sbWzE4OzFIIBtbN0NyZXN1bHQgLT0gNDI7DQogICAgcmV0dXJuIHJlc3VsdDsbWzE5OzE5SBtbSxtbMjA7MUh9G1syMDs1SBtbSxtbMjE7OUgbW0sbWzIyOzFIaW50IGZ1bmN0aW9uXzgoaW50IHZhbHVlKQ0KextbMjQ7NjNINjYbWzEyQyA5G1syMzsxSBtbPzI1aA=="
+},
+{
+"t": 6340.37,
+"action": "5 ctrl-e",
+"expect": [
+{
+"shift": "document",
+"top": 0,
+"bottom": 22,
+"left": 0,
+"right": 79
+}
+]
+},
+{
+"t": 6340.65,
+"out": "G1s/MjVsG1syNDs1M0g1XkUbWzIzOzFIG1syNDs1M0ggICAbWzE4OzFIG1sxOzIzchtbMTsxSBtbNU0bWzE7MjRyG1sxOTs1SGludCByZXN1bHQgPSB2YWx1ZSAqIDggKyAzOw0KICAgIGlmIChyZXN1bHQgPiAxMDApG1syMTs5SHJlc3VsdCAtPSA0MjsNCiAgICByZXR1cm4gcmVzdWx0Ow0KfRtbMjQ7NjNIG1tLG1syNDs2M0g2NiwxG1sxMEMxMCUbWzE4OzFIG1s/MjVo"
+},
+{
+"t": 6742.68,
+"action": "G",
+"expect": [
+{
+"shift": "document",
+"top": 0,
+"bottom": 22,
+"left": 0,
+"right": 79
+}
+]
+},
+{
+"t": 6742.91,
+"out": "G1s/MjVsG1syNDs1M0hHG1sxODsxSA=="
+},
+{
+"t": 6743.12,
+"out": "G1syNDs1M0ggG1syMzsxSBtbMTsxSHsbWzE7MkgbW0sbWzI7MUggICAgaW50IHJlc3VsdCA9IHZhbHVlICogNTcgKyAzOxtbMzs2SGYgKBtbN0M+IDEwMCkbWzM7MjJIG1tLG1s0OzVIICAgIBtbN0MtPSA0MjsNCiAgICByZXR1cm4gcmVzdWx0OxtbNTsxOUgbW0sbWzY7MUh9G1s2OzVIG1tLG1s3OzFIG1tLG1s4OzFIaW50IGZ1bmN0aW9uXzU4KGludCB2YWx1ZSkNCnsbWzk7MkgbW0sbWzEwOzFIICAgIGludCByZXN1bHQgPSB2YWx1ZSAqIDU4ICsgMzsbWzExOzZIZiAoG1s3Qz4gMTAwKRtbMTE7MjJIG1tLG1sxMjs1SCAgICAbWzdDLT0gNDI7DQogICAgcmV0dXJuIHJlc3VsdDsbWzEzOzE5SBtbSxtbMTQ7MUh9G1sxNDs1SBtbSxtbMTU7MUgbW0sbWzE2OzFIaW50IGZ1bmN0aW9uXzU5KGludCB2YWx1ZSkNCnsbWzE3OzJIG1tLG1sxODsxSCAgICBpbnQgcmVzdWx0ID0gdmFsdWUgKiA1OSArIDM7G1sxOTs2SGYgKBtbN0M+IDEwMCkbWzE5OzIySBtbSxtbMjA7NUggICAgG1s3Qy09IDQyOw0KICAgIHJldHVybiByZXN1bHQ7G1syMTsxOUgbW0sbWzIyOzFIfRtbMjI7NUgbW0sbWzIzOzFIG1tLG1syNDs2M0g0ODAsMC0xG1s3Q0JvdBtbMjM7MUgbWz8yNWg="
+},
+{
+"t": 7145.08,
+"action": "ctrl-b",
+"expect": [
+{
+"shift": "document",
+"top": 0,
+"bottom": 22,
+"left": 0,
+"right": 79
+}
+]
+},
+{
+"t": 7145.31,
+"out": "G1s/MjVsG1syNDs1M0heQhtbMjM7MUg="
+},
+{
+"t": 7145.49,
+"out": "G1syNDs1M0ggIBtbMjM7NUgbWzE7MUggG1s3Q3Jlc3VsdCAtPSA0MjsNCiAgICByZXR1cm4gcmVzdWx0OxtbMjsxOUgbW0sbWzM7MUh9G1szOzVIG1tLG1s0OzlIG1tLG1s1OzFIaW50IGZ1bmN0aW9uXzU1KGludCB2YWx1ZSkNCnsNCiAgICBpbnQgcmVzdWx0ID0gdmFsdWUgKiA1NSArIDM7DQogICAgaWYgKHJlc3VsdCA+IDEwMCkbWzg7MjJIG1tLG1s5OzFIIBtbN0NyZXN1bHQgLT0gNDI7DQogICAgcmV0dXJuIHJlc3VsdDsbWzEwOzE5SBtbSxtbMTE7MUh9G1sxMTs1SBtbSxtbMTI7OUgbW0sbWzEzOzFIaW50IGZ1bmN0aW9uXzU2KGludCB2YWx1ZSkNCnsNCiAgICBpbnQgcmVzdWx0ID0gdmFsdWUgKiA1NiArIDM7DQogICAgaWYgKHJlc3VsdCA+IDEwMCkbWzE2OzIySBtbSxtbMTc7MUggG1s3Q3Jlc3VsdCAtPSA0MjsNCiAgICByZXR1cm4gcmVzdWx0OxtbMTg7MTlIG1tLG1sxOTsxSH0bWzE5OzVIG1tLG1syMDs5SBtbSxtbMjE7MUhpbnQgZnVuY3Rpb25fNTcoaW50IHZhbHVlKQ0Kew0KICAgIGludCByZXN1bHQgPSB2YWx1ZSAqIDU3ICsgMzsbWzI0OzY0SDU5LDUgIBtbN0M5NSUbWzIzOzVIG1s/MjVo"
+},
+{
+"t": 7547.16,
+"action": "gg",
+"expect": [
+{
+"shift": "document",
+"top": 0,
+"bottom": 22,
+"left": 0,
+"right": 79
+}
+]
+},
+{
+"t": 7547.41,
+"out": "G1s/MjVsG1syNDs1M0hnZxtbMjM7NUg="
+},
+{
+"t": 7547.56,
+"out": "G1syNDs1M0ggIBtbMTsxSGludCBmdW5jdGlvbl8wKGludCB2YWx1ZSkNCnsbWzI7NUgbW0sbWzM7MUggICAgaW50IHJlc3VsdCA9IHZhbHVlICogMCArIDM7DQogICAgaWYgKHJlc3VsdCA+IDEwMCkNCiAgICAgICAgcmVzdWx0IC09IDQyOxtbNTsyMkgbW0sbWzY7MUggICAgcmV0dXJuIHJlc3VsdDsNCn0bWzc7NUgbW0sbWzg7NUgbW0sbWzk7MUhpbnQgZnVuY3Rpb25fMShpbnQgdmFsdWUpDQp7G1sxMDs1SBtbSxtbMTE7MUggICAgaW50IHJlc3VsdCA9IHZhbHVlICogMSArIDM7DQogICAgaWYgKHJlc3VsdCA+IDEwMCkNCiAgICAgICAgcmVzdWx0IC09IDQyOxtbMTM7MjJIG1tLG1sxNDsxSCAgICByZXR1cm4gcmVzdWx0Ow0KfRtbMTU7NUgbW0sbWzE2OzVIG1tLG1sxNzsxSGludCBmdW5jdGlvbl8yKGludCB2YWx1ZSkNCnsbWzE4OzVIG1tLG1sxOTsxSCAgICBpbnQgcmVzdWx0ID0gdmFsdWUgKiAyICsgMzsNCiAgICBpZiAocmVzdWx0ID4gMTAwKQ0KICAgICAgICByZXN1bHQgLT0gNDI7G1syMTsyMkgbW0sbWzIyOzFIICAgIHJldHVybiByZXN1bHQ7DQp9G1syMzs1SBtbSxtbMjQ7NjNIMSwxICAbWzlDVG9wG1sxOzFIG1s/MjVo"
+},
+{
+"t": 7949.58,
+"action": "quit",
+"expect": null
+},
+{
+"t": 7949.95,
+"out": "G1s/MjVsG1syNDs2M0gbW0sbWzI0OzFIOnEhDRtbPzIwMDRsG1s+NDttG1syMzsydBtbMjM7MXQbWzI0OzFIG1tLG1syNDsxSBtbPzEwMDRsG1s/MjAwNGwbWz8xbBs+G1s/MTA0OWwbWzIzOzA7MHQbWz8yNWgbWz40O20="
+}
+],
+"document": [
+"int function_0(int value)",
+"{",
+"    int result = value * 0 + 3;",
+"    if (result > 100)",
+"        result -= 42;",
+"    return result;",
+"}",
+"",
+"int function_1(int value)",
+"{",
+"    int result = value * 1 + 3;",
+"    if (result > 100)",
+"        result -= 42;",
+"    return result;",
+"}",
+"",
+"int function_2(int value)",
+"{",
+"    int result = value * 2 + 3;",
+"    if (result > 100)",
+"        result -= 42;",
+"    return result;",
+"}",
+"",
+"int function_3(int value)",
+"{",
+"    int result = value * 3 + 3;",
+"    if (result > 100)",
+"        result -= 42;",
+"    return result;",
+"}",
+"",
+"int function_4(int value)",
+"{",
+"    int result = value * 4 + 3;",
+"    if (result > 100)",
+"        result -= 42;",
+"    return result;",
+"}",
+"",
+"int function_5(int value)",
+"{",
+"    int result = value * 5 + 3;",
+"    if (result > 100)",
+"        result -= 42;",
+"    return result;",
+"}",
+"",
+"int function_6(int value)",
+"{",
+"    int result = value * 6 + 3;",
+"    if (result > 100)",
+"        result -= 42;",
+"    return result;",
+"}",
+"",
+"int function_7(int value)",
+"{",
+"    int result = value * 7 + 3;",
+"    if (result > 100)",
+"        result -= 42;",
+"    return result;",
+"}",
+"",
+"int function_8(int value)",
+"{",
+"    int result = value * 8 + 3;",
+"    if (result > 100)",
+"        result -= 42;",
+"    return result;",
+"}",
+"",
+"int function_9(int value)",
+"{",
+"    int result = value * 9 + 3;",
+"    if (result > 100)",
+"        result -= 42;",
+"    return result;",
+"}",
+"",
+"int function_10(int value)",
+"{",
+"    int result = value * 10 + 3;",
+"    if (result > 100)",
+"        result -= 42;",
+"    return result;",
+"}",
+"",
+"int function_11(int value)",
+"{",
+"    int result = value * 11 + 3;",
+"    if (result > 100)",
+"        result -= 42;",
+"    return result;",
+"}",
+"",
+"int function_12(int value)",
+"{",
+"    int result = value * 12 + 3;",
+"    if (result > 100)",
+"        result -= 42;",
+"    return result;",
+"}",
+"",
+"int function_13(int value)",
+"{",
+"    int result = value * 13 + 3;",
+"    if (result > 100)",
+"        result -= 42;",
+"    return result;",
+"}",
+"",
+"int function_14(int value)",
+"{",
+"    int result = value * 14 + 3;",
+"    if (result > 100)",
+"        result -= 42;",
+"    return result;",
+"}",
+"",
+"int function_15(int value)",
+"{",
+"    int result = value * 15 + 3;",
+"    if (result > 100)",
+"        result -= 42;",
+"    return result;",
+"}",
+"",
+"int function_16(int value)",
+"{",
+"    int result = value * 16 + 3;",
+"    if (result > 100)",
+"        result -= 42;",
+"    return result;",
+"}",
+"",
+"int function_17(int value)",
+"{",
+"    int result = value * 17 + 3;",
+"    if (result > 100)",
+"        result -= 42;",
+"    return result;",
+"}",
+"",
+"int function_18(int value)",
+"{",
+"    int result = value * 18 + 3;",
+"    if (result > 100)",
+"        result -= 42;",
+"    return result;",
+"}",
+"",
+"int function_19(int value)",
+"{",
+"    int result = value * 19 + 3;",
+"    if (result > 100)",
+"        result -= 42;",
+"    return result;",
+"}",
+"",
+"int function_20(int value)",
+"{",
+"    int result = value * 20 + 3;",
+"    if (result > 100)",
+"        result -= 42;",
+"    return result;",
+"}",
+"",
+"int function_21(int value)",
+"{",
+"    int result = value * 21 + 3;",
+"    if (result > 100)",
+"        result -= 42;",
+"    return result;",
+"}",
+"",
+"int function_22(int value)",
+"{",
+"    int result = value * 22 + 3;",
+"    if (result > 100)",
+"        result -= 42;",
+"    return result;",
+"}",
+"",
+"int function_23(int value)",
+"{",
+"    int result = value * 23 + 3;",
+"    if (result > 100)",
+"        result -= 42;",
+"    return result;",
+"}",
+"",
+"int function_24(int value)",
+"{",
+"    int result = value * 24 + 3;",
+"    if (result > 100)",
+"        result -= 42;",
+"    return result;",
+"}",
+"",
+"int function_25(int value)",
+"{",
+"    int result = value * 25 + 3;",
+"    if (result > 100)",
+"        result -= 42;",
+"    return result;",
+"}",
+"",
+"int function_26(int value)",
+"{",
+"    int result = value * 26 + 3;",
+"    if (result > 100)",
+"        result -= 42;",
+"    return result;",
+"}",
+"",
+"int function_27(int value)",
+"{",
+"    int result = value * 27 + 3;",
+"    if (result > 100)",
+"        result -= 42;",
+"    return result;",
+"}",
+"",
+"int function_28(int value)",
+"{",
+"    int result = value * 28 + 3;",
+"    if (result > 100)",
+"        result -= 42;",
+"    return result;",
+"}",
+"",
+"int function_29(int value)",
+"{",
+"    int result = value * 29 + 3;",
+"    if (result > 100)",
+"        result -= 42;",
+"    return result;",
+"}",
+"",
+"int function_30(int value)",
+"{",
+"    int result = value * 30 + 3;",
+"    if (result > 100)",
+"        result -= 42;",
+"    return result;",
+"}",
+"",
+"int function_31(int value)",
+"{",
+"    int result = value * 31 + 3;",
+"    if (result > 100)",
+"        result -= 42;",
+"    return result;",
+"}",
+"",
+"int function_32(int value)",
+"{",
+"    int result = value * 32 + 3;",
+"    if (result > 100)",
+"        result -= 42;",
+"    return result;",
+"}",
+"",
+"int function_33(int value)",
+"{",
+"    int result = value * 33 + 3;",
+"    if (result > 100)",
+"        result -= 42;",
+"    return result;",
+"}",
+"",
+"int function_34(int value)",
+"{",
+"    int result = value * 34 + 3;",
+"    if (result > 100)",
+"        result -= 42;",
+"    return result;",
+"}",
+"",
+"int function_35(int value)",
+"{",
+"    int result = value * 35 + 3;",
+"    if (result > 100)",
+"        result -= 42;",
+"    return result;",
+"}",
+"",
+"int function_36(int value)",
+"{",
+"    int result = value * 36 + 3;",
+"    if (result > 100)",
+"        result -= 42;",
+"    return result;",
+"}",
+"",
+"int function_37(int value)",
+"{",
+"    int result = value * 37 + 3;",
+"    if (result > 100)",
+"        result -= 42;",
+"    return result;",
+"}",
+"",
+"int function_38(int value)",
+"{",
+"    int result = value * 38 + 3;",
+"    if (result > 100)",
+"        result -= 42;",
+"    return result;",
+"}",
+"",
+"int function_39(int value)",
+"{",
+"    int result = value * 39 + 3;",
+"    if (result > 100)",
+"        result -= 42;",
+"    return result;",
+"}",
+"",
+"int function_40(int value)",
+"{",
+"    int result = value * 40 + 3;",
+"    if (result > 100)",
+"        result -= 42;",
+"    return result;",
+"}",
+"",
+"int function_41(int value)",
+"{",
+"    int result = value * 41 + 3;",
+"    if (result > 100)",
+"        result -= 42;",
+"    return result;",
+"}",
+"",
+"int function_42(int value)",
+"{",
+"    int result = value * 42 + 3;",
+"    if (result > 100)",
+"        result -= 42;",
+"    return result;",
+"}",
+"",
+"int function_43(int value)",
+"{",
+"    int result = value * 43 + 3;",
+"    if (result > 100)",
+"        result -= 42;",
+"    return result;",
+"}",
+"",
+"int function_44(int value)",
+"{",
+"    int result = value * 44 + 3;",
+"    if (result > 100)",
+"        result -= 42;",
+"    return result;",
+"}",
+"",
+"int function_45(int value)",
+"{",
+"    int result = value * 45 + 3;",
+"    if (result > 100)",
+"        result -= 42;",
+"    return result;",
+"}",
+"",
+"int function_46(int value)",
+"{",
+"    int result = value * 46 + 3;",
+"    if (result > 100)",
+"        result -= 42;",
+"    return result;",
+"}",
+"",
+"int function_47(int value)",
+"{",
+"    int result = value * 47 + 3;",
+"    if (result > 100)",
+"        result -= 42;",
+"    return result;",
+"}",
+"",
+"int function_48(int value)",
+"{",
+"    int result = value * 48 + 3;",
+"    if (result > 100)",
+"        result -= 42;",
+"    return result;",
+"}",
+"",
+"int function_49(int value)",
+"{",
+"    int result = value * 49 + 3;",
+"    if (result > 100)",
+"        result -= 42;",
+"    return result;",
+"}",
+"",
+"int function_50(int value)",
+"{",
+"    int result = value * 50 + 3;",
+"    if (result > 100)",
+"        result -= 42;",
+"    return result;",
+"}",
+"",
+"int function_51(int value)",
+"{",
+"    int result = value * 51 + 3;",
+"    if (result > 100)",
+"        result -= 42;",
+"    return result;",
+"}",
+"",
+"int function_52(int value)",
+"{",
+"    int result = value * 52 + 3;",
+"    if (result > 100)",
+"        result -= 42;",
+"    return result;",
+"}",
+"",
+"int function_53(int value)",
+"{",
+"    int result = value * 53 + 3;",
+"    if (result > 100)",
+"        result -= 42;",
+"    return result;",
+"}",
+"",
+"int function_54(int value)",
+"{",
+"    int result = value * 54 + 3;",
+"    if (result > 100)",
+"        result -= 42;",
+"    return result;",
+"}",
+"",
+"int function_55(int value)",
+"{",
+"    int result = value * 55 + 3;",
+"    if (result > 100)",
+"        result -= 42;",
+"    return result;",
+"}",
+"",
+"int function_56(int value)",
+"{",
+"    int result = value * 56 + 3;",
+"    if (result > 100)",
+"        result -= 42;",
+"    return result;",
+"}",
+"",
+"int function_57(int value)",
+"{",
+"    int result = value * 57 + 3;",
+"    if (result > 100)",
+"        result -= 42;",
+"    return result;",
+"}",
+"",
+"int function_58(int value)",
+"{",
+"    int result = value * 58 + 3;",
+"    if (result > 100)",
+"        result -= 42;",
+"    return result;",
+"}",
+"",
+"int function_59(int value)",
+"{",
+"    int result = value * 59 + 3;",
+"    if (result > 100)",
+"        result -= 42;",
+"    return result;",
+"}",
+""
+]
+}
