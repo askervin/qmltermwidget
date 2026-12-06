@@ -71,8 +71,58 @@
 #include "konsole_wcwidth.h"
 #include "ScreenWindow.h"
 #include "TerminalCharacterDecoder.h"
+#include "ScrollDetector.h"
+
+#include <QAbstractAnimation>
+#include <QLoggingCategory>
+#include <QtMath>
+
+#include <algorithm>
 
 using namespace Konsole;
+
+// The detected scrolls, for example:
+// QT_LOGGING_RULES="qmltermwidget.smoothscroll.debug=true"
+Q_LOGGING_CATEGORY(lcSmoothScroll, "qmltermwidget.smoothscroll", QtWarningMsg)
+
+namespace Konsole
+{
+
+// Advances the smooth scrolling animations. Qt drives animations in sync
+// with the display refresh.
+class SmoothScrollTicker : public QAbstractAnimation
+{
+public:
+    explicit SmoothScrollTicker(TerminalDisplay* display)
+        : QAbstractAnimation(display)
+        , _display(display)
+    {
+    }
+
+    int duration() const override { return -1; }
+
+protected:
+    void updateCurrentTime(int currentTime) override
+    {
+        const int elapsed = qMax(0, currentTime - _lastTime);
+        _lastTime = currentTime;
+        if (elapsed > 0)
+            _display->advanceSmoothScroll(elapsed);
+    }
+
+    void updateState(State newState, State oldState) override
+    {
+        Q_UNUSED(oldState);
+        if (newState == Running)
+            _lastTime = 0;
+    }
+
+private:
+    TerminalDisplay* _display;
+    int _lastTime = 0;
+};
+
+}
 using namespace Qt::Literals::StringLiterals;
 
 #ifndef loc
@@ -424,6 +474,9 @@ TerminalDisplay::TerminalDisplay(QQuickItem *parent)
 ,_drawLineChars(true)
 ,_mouseAutohideDelay(-1)
 {
+  _smoothScrollDuration = 0;
+  _smoothScrollTicker = new SmoothScrollTicker(this);
+
   // terminal applications are not designed with Right-To-Left in mind,
   // so the layout is forced to Left-To-Right
   //setLayoutDirection(Qt::LeftToRight);
@@ -1188,6 +1241,16 @@ void TerminalDisplay::updateImage()
 
   setScroll( _screenWindow->currentLine() , _screenWindow->lineCount() );
 
+  // must run while _image still holds the previous image
+  const QVector<quint64> newLineIds = _screenWindow->getLineIds();
+  // switching between the normal and the alternate screen replaces the contents
+  if (_screenWindow->screen() == _imageScreen)
+      detectSmoothScroll(newimg, newLineIds, lines, columns);
+  else
+      stopSmoothScroll();
+  _imageScreen = _screenWindow->screen();
+  _imageLineIds = newLineIds;
+
   Q_ASSERT( this->_usedLines <= this->_lines );
   Q_ASSERT( this->_usedColumns <= this->_columns );
 
@@ -1358,6 +1421,273 @@ void TerminalDisplay::updateImage()
   delete[] dirtyMask;
   delete[] disstrU;
 
+}
+
+void TerminalDisplay::setSmoothScrollDuration(int duration)
+{
+    duration = qMax(0, duration);
+    if (duration == _smoothScrollDuration)
+        return;
+
+    _smoothScrollDuration = duration;
+    if (duration == 0)
+        stopSmoothScroll();
+    emit smoothScrollDurationChanged();
+}
+
+QRect TerminalDisplay::scrollAnimationRect(const ScrollAnimation& animation) const
+{
+    return imageToWidget(animation.cells);
+}
+
+void TerminalDisplay::detectSmoothScroll(const Character* newImage, const QVector<quint64>& newLineIds,
+                                         int lines, int columns)
+{
+    if (_smoothScrollDuration <= 0 || _resizing || !_image
+        || lines != _lines || columns != _columns
+        || _usedLines != lines || _usedColumns != columns)
+    {
+        stopSmoothScroll();
+        return;
+    }
+
+    QVector<ScrolledRect> hints;
+    for (const ScrollAnimation& animation : std::as_const(_scrollAnimations))
+    {
+        const QRect& c = animation.cells;
+        hints.append({c.top(), c.bottom(), c.left(), c.right(), 0});
+    }
+
+    const bool lineIdsValid = _imageLineIds.size() == lines && newLineIds.size() == lines;
+    const QVector<ScrolledRect> scrolled = detectScrolledRects(_image, newImage, lines, columns,
+                                                               lineIdsValid ? _imageLineIds.constData() : nullptr,
+                                                               lineIdsValid ? newLineIds.constData() : nullptr,
+                                                               hints);
+    for (const ScrolledRect& r : scrolled)
+        qCDebug(lcSmoothScroll, "lines %d-%d columns %d-%d moved %d lines %s",
+                r.top, r.bottom, r.left, r.right, qAbs(r.shift), r.shift > 0 ? "up" : "down");
+    if (scrolled.isEmpty() && _scrollAnimations.isEmpty())
+        return;
+
+    QVector<ScrollAnimation> animations;
+    for (const ScrolledRect& r : scrolled)
+    {
+        const QRect cells(QPoint(r.left, r.top), QPoint(r.right, r.bottom));
+        const int width = cells.width();
+        const int height = cells.height();
+
+        // An ongoing animation of the same rows continues with the new lines,
+        // possibly widened by blank columns.
+        int existing = -1;
+        for (int i = 0; i < _scrollAnimations.size() && existing < 0; ++i)
+        {
+            const QRect& c = _scrollAnimations[i].cells;
+            if (c.top() == cells.top() && c.bottom() == cells.bottom()
+                && c.left() >= cells.left() && c.right() <= cells.right())
+                existing = i;
+        }
+
+        ScrollAnimation animation;
+        if (existing >= 0)
+        {
+            animation = _scrollAnimations.takeAt(existing);
+            if (animation.cells != cells)
+            {
+                const QRect old = animation.cells;
+                const int rows = animation.stripRows();
+                QVector<Character> strip(rows * width);
+                for (int row = 0; row < rows; ++row)
+                {
+                    Character* target = strip.data() + row * width;
+                    std::copy_n(animation.stripRow(row), old.width(), target + old.left() - cells.left());
+                    // The added columns are only known for the rows in the old image.
+                    const int y = cells.top() + row - animation.target;
+                    if (y >= cells.top() && y <= cells.bottom())
+                    {
+                        std::copy_n(&_image[loc(cells.left(), y)], old.left() - cells.left(), target);
+                        std::copy_n(&_image[loc(old.right() + 1, y)], cells.right() - old.right(),
+                                    target + old.right() + 1 - cells.left());
+                    }
+                }
+                animation.cells = cells;
+                animation.strip = strip;
+            }
+
+            animation.target += r.shift;
+            if (animation.target < 0)
+            {
+                const int added = -animation.target;
+                animation.strip.insert(0, added * width, Character());
+                animation.position += added;
+                animation.target = 0;
+            }
+            const int rows = animation.target + height;
+            if (animation.stripRows() < rows)
+                animation.strip.resize(rows * width);
+        }
+        else
+        {
+            // The strip holds the old lines followed (or preceded) by the
+            // lines that scroll in.
+            const int added = qAbs(r.shift);
+            const int firstOld = r.shift > 0 ? 0 : added;
+            animation.cells = cells;
+            animation.strip.resize((height + added) * width);
+            for (int y = 0; y < height; ++y)
+                std::copy_n(&_image[loc(cells.left(), cells.top() + y)], width, animation.stripRow(firstOld + y));
+            animation.position = firstOld;
+            animation.target = r.shift > 0 ? added : 0;
+        }
+        animations.append(animation);
+    }
+
+    // Animations which are not scrolled any more keep running, unless their
+    // contents are replaced.
+    QRegion stopped;
+    for (const ScrollAnimation& animation : std::as_const(_scrollAnimations))
+    {
+        const QRect& c = animation.cells;
+        bool keep = true;
+        for (const ScrollAnimation& other : std::as_const(animations))
+            keep = keep && !other.cells.intersects(c);
+
+        int changedLines = 0;
+        for (int y = c.top(); keep && y <= c.bottom(); ++y)
+        {
+            if (!std::equal(&_image[loc(c.left(), y)], &_image[loc(c.right(), y)] + 1, &newImage[loc(c.left(), y)]))
+                keep = ++changedLines <= 2;
+        }
+
+        if (keep)
+            animations.append(animation);
+        else
+            stopped |= scrollAnimationRect(animation);
+    }
+
+    for (ScrollAnimation& animation : animations)
+    {
+        const QRect& c = animation.cells;
+        const int height = c.height();
+        // The cursor is shown only on the final lines.
+        for (Character& character : animation.strip)
+            character.rendition &= ~RE_CURSOR;
+        for (int y = 0; y < height; ++y)
+            std::copy_n(&newImage[loc(c.left(), c.top() + y)], c.width(), animation.stripRow(animation.target + y));
+
+        // Don't fall behind by more than one screen of the rectangle.
+        animation.position = qBound<qreal>(animation.target - height, animation.position, animation.target + height);
+        trimScrollAnimation(animation);
+    }
+
+    _scrollAnimations = animations;
+    if (!stopped.isEmpty())
+        update(stopped);
+    if (!_scrollAnimations.isEmpty() && _smoothScrollTicker->state() != QAbstractAnimation::Running)
+        _smoothScrollTicker->start();
+}
+
+// Drops the strip rows which are neither visible nor part of the final lines.
+void TerminalDisplay::trimScrollAnimation(ScrollAnimation& animation)
+{
+    const int width = animation.cells.width();
+    const int height = animation.cells.height();
+    const int first = qFloor(animation.position);
+    const int begin = qMax(0, qMin(first, animation.target));
+    const int end = qMin(animation.stripRows(), qMax(first + height + 1, animation.target + height));
+
+    animation.strip.resize(end * width);
+    if (begin > 0)
+    {
+        animation.strip.remove(0, begin * width);
+        animation.position -= begin;
+        animation.target -= begin;
+    }
+}
+
+void TerminalDisplay::advanceSmoothScroll(int elapsed)
+{
+    QRegion dirty;
+    const qreal duration = qMax(1, _smoothScrollDuration);
+    // Ease out exponentially, but keep a minimum speed of one line per
+    // duration so that the animation ends in time.
+    const qreal decay = std::exp(-4.0 * elapsed / duration);
+    const qreal minimumStep = elapsed / duration;
+
+    for (int i = _scrollAnimations.size() - 1; i >= 0; --i)
+    {
+        ScrollAnimation& animation = _scrollAnimations[i];
+        dirty |= scrollAnimationRect(animation);
+
+        const qreal remaining = animation.target - animation.position;
+        qreal next = remaining * decay;
+        if (qAbs(remaining - next) < minimumStep)
+            next = remaining > 0 ? qMax<qreal>(0, remaining - minimumStep)
+                                 : qMin<qreal>(0, remaining + minimumStep);
+
+        if (qAbs(next) * _fontHeight < 0.5)
+        {
+            _scrollAnimations.removeAt(i);
+            continue;
+        }
+        animation.position = animation.target - next;
+        trimScrollAnimation(animation);
+    }
+
+    if (_scrollAnimations.isEmpty())
+        _smoothScrollTicker->stop();
+    if (!dirty.isEmpty())
+        update(dirty);
+}
+
+void TerminalDisplay::stopSmoothScroll()
+{
+    if (_scrollAnimations.isEmpty())
+        return;
+
+    QRegion dirty;
+    for (const ScrollAnimation& animation : std::as_const(_scrollAnimations))
+        dirty |= scrollAnimationRect(animation);
+    _scrollAnimations.clear();
+    _smoothScrollTicker->stop();
+    update(dirty);
+}
+
+void TerminalDisplay::drawScrollAnimation(QPainter& painter, const ScrollAnimation& animation)
+{
+    const QRect& c = animation.cells;
+    const QRect area = scrollAnimationRect(animation);
+    const int width = c.width();
+    const int height = c.height();
+    const int first = qFloor(animation.position);
+    const int offset = qRound((animation.position - first) * _fontHeight);
+    const int rows = animation.stripRows();
+
+    auto placeRow = [&](int row, int y) {
+        Character* line = &_image[loc(c.left(), y)];
+        if (row >= 0 && row < rows)
+            std::copy_n(&animation.strip[row * width], width, line);
+        else
+            std::fill_n(line, width, Character());
+    };
+
+    painter.save();
+    painter.setClipRect(area, Qt::IntersectClip);
+    drawBackground(painter, area, palette().window().color(), true);
+
+    for (int i = 0; i < height; ++i)
+        placeRow(first + i, c.top() + i);
+    painter.translate(0, -offset);
+    drawContents(painter, area);
+
+    // the line which is partially scrolled in at the bottom
+    if (offset > 0)
+    {
+        placeRow(first + height, c.bottom());
+        painter.translate(0, _fontHeight);
+        drawContents(painter, imageToWidget(QRect(c.left(), c.bottom(), width, 1)));
+    }
+
+    painter.restore();
 }
 
 void TerminalDisplay::showResizeNotification()
@@ -1555,11 +1885,39 @@ void TerminalDisplay::paint(QPainter *painter)
     else
         regToDraw &= cr;
 
+    QRegion animatedRegion;
+    for (const ScrollAnimation& animation : std::as_const(_scrollAnimations))
+        animatedRegion |= scrollAnimationRect(animation);
+    animatedRegion &= regToDraw;
+
     for (auto rect = regToDraw.begin(); rect != regToDraw.end(); rect++)
     {
         drawBackground(*painter,*rect,palette().window().color(),
                        true /* use opacity setting */);
+    }
+    const QRegion staticRegion = regToDraw - animatedRegion;
+    for (auto rect = staticRegion.begin(); rect != staticRegion.end(); rect++)
         drawContents(*painter, *rect);
+
+    if (!animatedRegion.isEmpty())
+    {
+        // The animations are drawn by drawContents() from a copy of the
+        // image in which they replace their rectangles.
+        _scrollPaintImage.resize(_imageSize + 1);
+        std::copy_n(_image, _imageSize + 1, _scrollPaintImage.data());
+        Character* const image = _image;
+        QVector<LineProperty> lineProperties;
+        _image = _scrollPaintImage.data();
+        _lineProperties.swap(lineProperties);
+
+        for (const ScrollAnimation& animation : std::as_const(_scrollAnimations))
+        {
+            if (animatedRegion.intersects(scrollAnimationRect(animation)))
+                drawScrollAnimation(*painter, animation);
+        }
+
+        _image = image;
+        _lineProperties.swap(lineProperties);
     }
     drawInputMethodPreeditString(*painter,preeditRect());
     paintFilters(*painter);
@@ -2105,6 +2463,9 @@ void TerminalDisplay::propagateSize()
 
 void TerminalDisplay::updateImageSize()
 {
+  stopSmoothScroll();
+  _imageLineIds.clear();
+
   Character* oldimg = _image;
   int oldlin = _lines;
   int oldcol = _columns;
