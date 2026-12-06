@@ -29,6 +29,7 @@
 #include <unistd.h>
 #include <cstring>
 #include <cctype>
+#include <atomic>
 
 // Qt
 #include <QTextStream>
@@ -70,6 +71,7 @@ Character Screen::defaultChar = Character(' ',
     screenLines(new ImageLine[lines+1] ),
     _scrolledLines(0),
     _droppedLines(0),
+    _historyLinesAdded(0),
     history(new HistoryScrollNone()),
     cuX(0), cuY(0),
     currentRendition(0),
@@ -82,6 +84,12 @@ Character Screen::defaultChar = Character(' ',
     lineProperties.resize(lines+1);
     for (int i=0;i<lines+1;i++)
         lineProperties[i]=LINE_DEFAULT;
+
+    static std::atomic<quint64> screenCount{0};
+    _historyIdBase = ++screenCount;
+    _lineIds.resize(lines+1);
+    for (quint64& id : _lineIds)
+        id = newLineId();
 
     initTabStops();
     clearSelection();
@@ -364,6 +372,10 @@ void Screen::resizeImage(int new_lines, int new_columns)
     for (int i=lines;(i > 0) && (i<new_lines+1);i++)
         lineProperties[i] = LINE_DEFAULT;
 
+    _lineIds.resize(new_lines+1);
+    for (int i=lines;(i > 0) && (i<new_lines+1);i++)
+        _lineIds[i] = newLineId();
+
     clearSelection();
 
     delete[] screenLines;
@@ -535,6 +547,35 @@ void Screen::getImage( Character* dest, int size, int startLine, int endLine ) c
     int cursorIndex = loc(cuX, cuY + linesInHistoryBuffer);
     if(getMode(MODE_Cursor) && cursorIndex < columns*mergedLines)
         dest[cursorIndex].rendition |= RE_CURSOR;
+}
+
+quint64 Screen::newLineId()
+{
+    // Screen lines get identifiers from a counter shared by all screens, so
+    // that switching between the normal and the alternate screen does not
+    // make unrelated lines look the same.
+    static std::atomic<quint64> lastId{0};
+    return ++lastId;
+}
+
+quint64 Screen::historyLineId(int line) const
+{
+    // A history line is identified by the number of lines added to the
+    // history before it. This stays the same while the history grows or
+    // drops its oldest lines. The top bit keeps these apart from the
+    // identifiers of screen lines.
+    const quint64 number = _historyLinesAdded - history->getLines() + line;
+    return (quint64(1) << 63) | ((_historyIdBase & 0x7fffff) << 40) | (number & ((quint64(1) << 40) - 1));
+}
+
+void Screen::getLineIds( quint64* dest , int startLine , int endLine ) const
+{
+    Q_ASSERT( startLine >= 0 );
+    Q_ASSERT( endLine >= startLine && endLine < history->getLines() + lines );
+
+    const int historyLines = history->getLines();
+    for (int line = startLine; line <= endLine; ++line)
+        *dest++ = line < historyLines ? historyLineId(line) : _lineIds[line - historyLines];
 }
 
 QVector<LineProperty> Screen::getLineProperties( int startLine , int endLine ) const
@@ -1002,6 +1043,9 @@ void Screen::clearImage(int loca, int loce, char c)
         int endCol = ( y == bottomLine) ? loce%columns : columns-1;
         int startCol = ( y == topLine ) ? loca%columns : 0;
 
+        if ( startCol == 0 && endCol == columns-1 )
+            _lineIds[y] = newLineId();
+
         QVector<Character>& line = screenLines[y];
 
         if ( isDefaultCh && endCol == columns-1 )
@@ -1037,6 +1081,7 @@ void Screen::moveImage(int dest, int sourceBegin, int sourceEnd)
         {
             screenLines[ (dest/columns)+i ] = screenLines[ (sourceBegin/columns)+i ];
             lineProperties[(dest/columns)+i]=lineProperties[(sourceBegin/columns)+i];
+            _lineIds[(dest/columns)+i]=_lineIds[(sourceBegin/columns)+i];
         }
     }
     else
@@ -1045,6 +1090,7 @@ void Screen::moveImage(int dest, int sourceBegin, int sourceEnd)
         {
             screenLines[ (dest/columns)+i ] = screenLines[ (sourceBegin/columns)+i ];
             lineProperties[(dest/columns)+i]=lineProperties[(sourceBegin/columns)+i];
+            _lineIds[(dest/columns)+i]=_lineIds[(sourceBegin/columns)+i];
         }
     }
 
@@ -1455,6 +1501,10 @@ void Screen::addHistLine()
         history->addLine( lineProperties[0] & LINE_WRAPPED );
 
         int newHistLines = history->getLines();
+
+        // count the added line also when the full history dropped its oldest line
+        if ( newHistLines > 0 )
+            _historyLinesAdded++;
 
         bool beginIsTL = (selBegin == selTopLeft);
 

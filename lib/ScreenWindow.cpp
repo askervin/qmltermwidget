@@ -116,6 +116,17 @@ QVector<LineProperty> ScreenWindow::getLineProperties()
     return result;
 }
 
+QVector<quint64> ScreenWindow::getLineIds() const
+{
+    QVector<quint64> result(windowLines(), 0);
+    const int lines = qMin(windowLines(), endWindowLine() - currentLine() + 1);
+
+    if (lines > 0)
+        _screen->getLineIds(result.data(), currentLine(), currentLine() + lines - 1);
+
+    return result;
+}
+
 QString ScreenWindow::selectedText( bool preserveLineBreaks ) const
 {
     return _screen->selectedText( preserveLineBreaks );

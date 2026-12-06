@@ -89,6 +89,13 @@ public:
     QVector<LineProperty> getLineProperties();
 
     /**
+     * Returns the identifiers of the lines which are currently visible
+     * through this window, see Screen::getLineIds(). Lines of the window
+     * beyond the end of the screen have the identifier 0.
+     */
+    QVector<quint64> getLineIds() const;
+
+    /**
      * Returns the number of lines which the region of the window
      * specified by scrollRegion() has been scrolled by since the last call
      * to resetScrollCount().  scrollRegion() is in most cases the

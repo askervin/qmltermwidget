@@ -394,6 +394,18 @@ public:
      */
     QVector<LineProperty> getLineProperties( int startLine , int endLine ) const;
 
+    /**
+     * Copies identifiers of the lines from @p startLine to @p endLine into
+     * @p dest. Line numbers are the same as in getImage().
+     *
+     * A line keeps its identifier when scrolling moves it to another
+     * position on the screen or into the history. Erasing a whole line
+     * gives it a new identifier, as it no longer shows the same text.
+     * Comparing the identifiers of two images tells which lines moved
+     * where. Identifiers are never 0.
+     */
+    void getLineIds( quint64* dest , int startLine , int endLine ) const;
+
 
     /** Return the number of lines. */
     int getLines() const
@@ -649,6 +661,13 @@ private:
     int _droppedLines;
 
     QVarLengthArray<LineProperty,64> lineProperties;
+
+    // line identifiers, see getLineIds() -----
+    QVector<quint64> _lineIds;   // [lines+1], moved together with screenLines
+    quint64 _historyIdBase;      // identifies the history of this screen
+    quint64 _historyLinesAdded;  // number of lines ever added to the history
+    quint64 historyLineId(int line) const;
+    static quint64 newLineId();
 
     // history buffer ---------------
     HistoryScroll* history;
