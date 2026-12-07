@@ -26,6 +26,7 @@ HEADERS += $$PWD/lib/BlockArray.h \
     $$PWD/lib/ShellCommand.h \
     $$PWD/lib/TerminalCharacterDecoder.h \
     $$PWD/lib/TerminalDisplay.h \
+    $$PWD/lib/ScrollDetector.h \
     $$PWD/lib/tools.h \
     $$PWD/lib/Vt102Emulation.h \
     $$PWD/lib/mac-vkcode.h \
@@ -54,6 +55,7 @@ SOURCES += $$PWD/lib/BlockArray.cpp \
     $$PWD/lib/ShellCommand.cpp \
     $$PWD/lib/TerminalCharacterDecoder.cpp \
     $$PWD/lib/TerminalDisplay.cpp \
+    $$PWD/lib/ScrollDetector.cpp \
     $$PWD/lib/tools.cpp \
     $$PWD/lib/Vt102Emulation.cpp \
     $$PWD/lib/ksession.cpp
