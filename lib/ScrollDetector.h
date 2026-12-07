@@ -60,7 +60,9 @@ struct ScrolledRect
  *   scrolling are known exactly. They form rectangles of the full width,
  *   unless the application redrew windows next to the scrolled one in
  *   their old place. Then only the windows, between borders, whose text
- *   moved are part of the move.
+ *   moved are part of the move. Applications also move lines only because
+ *   the same text is needed elsewhere, and redraw the rest. Unless the
+ *   moves explain all changes, they compete with the redrawn text below.
  *
  * - Applications which draw side by side windows, like tmux panes or
  *   vertically split editor windows, cannot use the scrolling functions of
@@ -70,8 +72,9 @@ struct ScrolledRect
  *   anchors a move. An anchor is grown into the largest rectangle whose
  *   text moved by the same number of lines, and the rectangle is a
  *   candidate if the lines moved as a whole and the rectangle explains the
- *   changes around it. The candidate with the largest area is accepted
- *   first, and more are looked for in the rest of the image.
+ *   changes around it. The candidate with the largest area, including the
+ *   lines moved by the terminal emulation, is accepted first, and more are
+ *   looked for in the rest of the image.
  *
  * - When paging, editors keep the last lines of the old page at the top of
  *   the new one, or the first lines at the bottom when paging backward.

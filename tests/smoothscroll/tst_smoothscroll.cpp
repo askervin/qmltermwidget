@@ -563,6 +563,34 @@ private slots:
         QCOMPARE(describe(detect(before, terminal.frame())), describe({rect(0, 8, 20, 37, 1)}));
     }
 
+    // Emacs also moves a line of the full width to where the same text is
+    // needed, by inserting lines in front of it, and redraws the rest. The
+    // line moved by coincidence, as the window it is in scrolled by another
+    // distance.
+    void emulationMovedLineOfRepetitiveText()
+    {
+        auto drawLeft = [](int y) {
+            const QString text = y % 4 == 1 ? textLine(20 + y, 18) : QString();
+            return QStringLiteral("\x1b[%1;1H%2|").arg(y + 1).arg(text.leftJustified(19)).toUtf8();
+        };
+        auto drawRight = [](int y, int line) {
+            const QString text = line % 6 == 3 ? QStringLiteral("Author: A. Writer") : textLine(line, 18);
+            return QStringLiteral("\x1b[%1;21H%2").arg(y + 1).arg(text.leftJustified(19)).toUtf8();
+        };
+        Terminal terminal(12, 40);
+        QByteArray screen;
+        for (int y = 0; y < 11; ++y)
+            screen += drawLeft(y) + drawRight(y, y);
+        terminal.feed(screen + "\x1b[12;1H[0] 0:bash*");
+        const Image before = terminal.frame();
+        // the line 3 is needed on the line 8
+        QByteArray redraw = "\x1b[4;9r\x1b[4;1H\x1b[5L\x1b[r";
+        for (int y = 0; y < 11; ++y)
+            redraw += drawLeft(y) + drawRight(y, y + 1);
+        terminal.feed(redraw);
+        QCOMPARE(describe(detect(before, terminal.frame())), describe({rect(0, 10, 20, 37, 1)}));
+    }
+
     // -- Performance on a large screen --
 
     void benchmark_data()

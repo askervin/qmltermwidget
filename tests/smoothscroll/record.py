@@ -394,6 +394,47 @@ def emacs_side_by_side(home):
     s.save("emacs-side-by-side", "emacs with two windows side by side, the left one mostly blank", document)
 
 
+def write_log(path, commits=30):
+    """Commit messages with headers which repeat, like the output of git log."""
+    rng = random.Random(3)
+    words = ["update", "branch", "detect", "scroll", "window", "line", "region", "smooth",
+             "editor", "pager", "move", "text"]
+    with open(path, "w") as f:
+        for c in range(commits):
+            f.write("commit %040x\nAuthor: A. Writer <writer@example.org>\nDate:   day %d\n\n" % (rng.getrandbits(160), c))
+            f.write("    %s\n\n" % " ".join(rng.choice(words) for _ in range(4)).capitalize())
+            for _ in range(rng.randint(1, 6)):
+                f.write("    %s\n" % " ".join(rng.choice(words) for _ in range(rng.randint(5, 10))))
+            f.write("\n")
+
+
+def emacs_terminals_side_by_side(home):
+    # less runs in terminal windows of Emacs side by side, showing the same
+    # text. Emacs moves lines of the full width to wherever the same text is
+    # needed, which is often in the scrolled window at another distance, and
+    # redraws the rest.
+    lines, columns = 46, 172
+    document = os.path.join(home, "log.txt")
+    write_log(document)
+    s = Session(["emacs", "-nw", "-Q", "--eval",
+                 '(progn (setq inhibit-startup-screen t) (menu-bar-mode -1) (ansi-term "/bin/bash" "left")'
+                 ' (split-window-right) (other-window 1) (ansi-term "/bin/bash" "right"))'],
+                home, lines, columns)
+    s.pump(3.0)
+    s.type("less log.txt")
+    s.press(b"\r", "less in the right window", None, quiet=1.0)
+    s.press(b"\x18o", "C-x o", None)
+    s.type("less log.txt")
+    s.press(b"\r", "less in the left window", None, quiet=1.0)
+    s.press(b"G7k", "G7k in the left window", None, quiet=1.0)
+    s.press(b"\x18o", "C-x o", None)
+    moved = area("document", 0, lines - 4, columns // 2, columns - 1)
+    for keys in [b"j"] * 6 + [b"k"] * 3 + [b"d", b"u"] + [b"j"] * 3 + [b"5j", b"4k"]:
+        s.press(keys, keys.decode(), [moved])
+    s.close()
+    s.save("emacs-terminals-side-by-side", "less in Emacs terminal windows side by side", document)
+
+
 # -- less --
 
 def less_session(home):
@@ -444,6 +485,7 @@ SCENARIOS = {
     "vim-vsplit": vim_vertical_split,
     "vim-relativenumber": vim_relative_number,
     "emacs-side-by-side": emacs_side_by_side,
+    "emacs-terminals-side-by-side": emacs_terminals_side_by_side,
     "less": less_session,
     "shell": shell_session,
 }

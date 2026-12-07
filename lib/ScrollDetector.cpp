@@ -23,6 +23,7 @@
 
 #include <algorithm>
 #include <cstdlib>
+#include <limits>
 #include <unordered_map>
 #include <vector>
 
@@ -206,6 +207,58 @@ private:
             if (text > 0 && similar * 2 >= text && bottom - top + 1 > std::abs(shift))
                 acceptMovedLines(first, last, top, bottom, shift);
         }
+
+        // Applications also move lines only because their text happens to
+        // be needed elsewhere, like Emacs, which compares whole lines of
+        // the screen, and then redraw the lines around them. The moves are
+        // a scroll if they explain all changes. Otherwise they compete with
+        // the text redrawn at another position, if they are believable on
+        // their own.
+        if (_result.isEmpty() || !unexplainedChanges())
+            return;
+        const QVector<ScrolledRect> moves = _result;
+        _result.clear();
+        std::fill(_used.begin(), _used.end(), 0);
+        for (const ScrolledRect& r : moves) {
+            if (believable(r))
+                _movedLines.append(r);
+        }
+    }
+
+    // Enough lines of text moved, or the rectangle covers the changes in
+    // its columns.
+    bool believable(const ScrolledRect& r)
+    {
+        computeMatches(r.shift);
+        int movedLines = 0;
+        for (int y = r.top; y <= r.bottom; ++y)
+            movedLines += evidence(y, r.left, y, r.right) > 0 ? 1 : 0;
+        if (movedLines >= MinSelfEvidentLines && movedLines >= std::abs(r.shift))
+            return true;
+        int otherChangedLines = 0;
+        for (int y = 0; y < _lines; ++y) {
+            if ((y < r.top || y > r.bottom) && lineChanged(y, r.left, r.right))
+                ++otherChangedLines;
+        }
+        return otherChangedLines <= MaxOtherChangedLines;
+    }
+
+    bool unexplainedChanges() const
+    {
+        for (int i = 0; i < _size; ++i) {
+            if (_changed[i] && !_used[i])
+                return true;
+        }
+        return false;
+    }
+
+    bool rectFree(const ScrolledRect& r) const
+    {
+        for (int y = r.top; y <= r.bottom; ++y) {
+            if (!rowFree(y, r.left, r.right))
+                return false;
+        }
+        return true;
     }
 
     // Applications may scroll a window by moving lines of the full width,
@@ -229,9 +282,10 @@ private:
         };
 
         // A window moved if more of its lines show the text from where
-        // they came from than the old text in their place, and stayed if
-        // more of them show the old text. Otherwise it looks the same
-        // either way.
+        // they came from, which is not blank, than the old text in their
+        // place, and stayed if more of them show the old text. Otherwise
+        // it looks the same either way. If no window moved, nothing
+        // visible did.
         enum Motion { Stays, Same, Moves };
         struct Band
         {
@@ -255,17 +309,19 @@ private:
             for (int y = first; y <= last; ++y) {
                 const bool fromSource = sameText(y, y + shift, left, right);
                 const bool inPlace = sameText(_new, y, _old, y, left, right);
-                movedLines += fromSource && !inPlace ? 1 : 0;
+                movedLines += fromSource && !inPlace && !lineBlank(y, left, right) ? 1 : 0;
                 stayedLines += inPlace && !fromSource ? 1 : 0;
             }
             const Motion motion = movedLines > stayedLines ? Moves : stayedLines > movedLines ? Stays : Same;
             bands.push_back({left, right, motion});
             ++count[motion];
         }
-        if (bands.size() < 2 || (count[Stays] == 0 && (count[Same] == 0 || count[Moves] == 0))) {
+        if (bands.size() < 2 || (count[Stays] == 0 && count[Same] == 0)) {
             accept({top, bottom, 0, _columns - 1, shift});
             return;
         }
+        if (count[Moves] == 0)
+            return;
 
         // Adjacent windows which moved make up one rectangle, with the
         // borders between them and the windows which look the same.
@@ -699,17 +755,10 @@ private:
 
     void detectRedrawnScrolls()
     {
-        if (_result.size() >= _maxRects)
-            return;
-        bool changes = false;
-        for (int i = 0; i < _size && !changes; ++i)
-            changes = _changed[i] && !_used[i];
-        if (!changes)
+        if (_result.size() >= _maxRects || !unexplainedChanges())
             return;
 
         std::vector<Anchor> anchors = findAnchors();
-        if (anchors.empty())
-            return;
 
         // Examine the shifts with most anchored text first.
         std::vector<std::pair<int, int>> shifts; // shift, weight
@@ -731,15 +780,23 @@ private:
                 shifts.resize(MaxShifts);
         }
 
-        // The rectangles grown from different anchors may overlap. The
-        // largest one is the window that scrolled, the smaller ones are
-        // likely parts of it, or coincidences next to it. Accept the
-        // largest rectangle first, and look for more in the rest of the
-        // image.
+        // The rectangles grown from different anchors, and the lines moved
+        // by the terminal emulation, may overlap. The largest one is the
+        // window that scrolled, the smaller ones are likely parts of it, or
+        // coincidences next to it. Accept the largest rectangle first, and
+        // look for more in the rest of the image.
         while (_result.size() < _maxRects) {
             ScrolledRect best = {0, -1, 0, -1, 0};
             long bestSize = 0;
             long bestWeight = 0;
+            for (const ScrolledRect& r : std::as_const(_movedLines)) {
+                const long size = long(r.bottom - r.top + 1) * (r.right - r.left + 1);
+                if (size > bestSize && rectFree(r)) {
+                    best = r;
+                    bestSize = size;
+                    bestWeight = std::numeric_limits<long>::max();
+                }
+            }
             for (Anchor& a : anchors)
                 a.covered = false;
             for (const auto& candidate : shifts) {
@@ -985,6 +1042,8 @@ private:
     std::vector<int> _evidence;
 
     QVector<ScrolledRect> _result;
+    // lines moved by the terminal emulation which do not explain all changes
+    QVector<ScrolledRect> _movedLines;
 };
 
 }
