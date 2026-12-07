@@ -330,6 +330,70 @@ def vim_relative_number(home):
                 ["-c", "set relativenumber"], (0, LINES - 2, 0, COLUMNS - 1))
 
 
+# -- emacs --
+
+def write_prose(path, paragraphs=40):
+    """Paragraphs of short lines separated by blank lines, like a commit
+    message or a mail."""
+    rng = random.Random(7)
+    words = ["scroll", "window", "line", "text", "moved", "detect", "screen", "border",
+             "redraw", "column", "editor", "pane", "anchor", "image", "terminal", "page"]
+    with open(path, "w") as f:
+        for p in range(paragraphs):
+            for k in range(rng.randint(1, 5)):
+                text = " ".join(rng.choice(words) for _ in range(rng.randint(2, 4)))
+                f.write("    %d.%d %s\n" % (p, k, text))
+            f.write("\n")
+
+
+def write_sparse(path):
+    """Generated blocks of text with a lot of blank lines and boxes between
+    them, like the screen of an interactive program."""
+    rng = random.Random(11)
+    words = ["alpha", "bravo", "delta", "echo", "golf", "hotel", "kilo", "lima",
+             "oscar", "papa", "quebec", "sierra", "tango", "victor", "yankee", "zulu"]
+
+    def phrase(count):
+        return " ".join(rng.choice(words) for _ in range(count))
+
+    with open(path, "w") as f:
+        f.write(" %s\n\n" % phrase(3))
+        f.write("\u256d" + "\u2500" * 30 + "\n\u2502\n\u2502  %s\n\u2502\n" % phrase(2))
+        f.write("\u2570" + "\u2500" * 30 + "\n\n")
+        for _ in range(3):
+            f.write(" * %s\n\n" % phrase(rng.randint(2, 4)))
+        f.write("\n" * 8)
+        f.write(" %s\n" % phrase(2) + "\u2500" * 30 + "\n> %s\n" % phrase(1))
+
+
+def emacs_side_by_side(home):
+    # Emacs scrolls the lines of a window on the right, which are next to
+    # blank lines of the window on the left, by deleting and inserting lines
+    # of the full width, and then redraws the left window in its old place.
+    lines, columns = 30, 100
+    write_sparse(os.path.join(home, "left.txt"))
+    document = os.path.join(home, "right.txt")
+    write_prose(document)
+    s = Session(["emacs", "-nw", "-Q", "--eval",
+                 '(progn (setq inhibit-startup-screen t) (menu-bar-mode -1) (find-file "left.txt")'
+                 ' (split-window-right) (other-window 1) (find-file "right.txt"))'],
+                home, lines, columns)
+    s.pump(2.0)
+    moved = area("document", 0, lines - 3, columns // 2, columns - 1)
+    for _ in range(4):
+        s.press(CTRL_U + b"1" + b"\x16", "C-u 1 C-v", [moved])
+    s.press(CTRL_U + b"3" + b"\x16", "C-u 3 C-v", [moved])
+    s.press(CTRL_U + b"1" + ESC + b"v", "C-u 1 M-v", [moved])
+    s.press(CTRL_U + b"2" + ESC + b"v", "C-u 2 M-v", [moved])
+    s.press(b"\x16", "C-v", [moved])
+    s.press(ESC + b"v", "M-v", [moved])
+    for _ in range(3):
+        s.press(CTRL_U + b"1" + b"\x16", "C-u 1 C-v", [moved])
+    s.press(b"\x18\x03", "quit", None)
+    s.close()
+    s.save("emacs-side-by-side", "emacs with two windows side by side, the left one mostly blank", document)
+
+
 # -- less --
 
 def less_session(home):
@@ -379,6 +443,7 @@ SCENARIOS = {
     "vim-repetitive": vim_repetitive,
     "vim-vsplit": vim_vertical_split,
     "vim-relativenumber": vim_relative_number,
+    "emacs-side-by-side": emacs_side_by_side,
     "less": less_session,
     "shell": shell_session,
 }

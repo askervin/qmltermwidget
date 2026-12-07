@@ -204,7 +204,92 @@ private:
             // The moved lines must have overlapped their old position, or
             // there is nothing for the eye to follow.
             if (text > 0 && similar * 2 >= text && bottom - top + 1 > std::abs(shift))
-                accept({top, bottom, 0, _columns - 1, shift});
+                acceptMovedLines(first, last, top, bottom, shift);
+        }
+    }
+
+    // Applications may scroll a window by moving lines of the full width,
+    // and then redraw the windows next to it in their old place, like Emacs
+    // does with windows side by side. That the lines of the windows next
+    // to it are blank, or were redrawn, does not make those windows move.
+    // Only the windows, between borders, whose text moved along with the
+    // lines are part of the move. The application may have redrawn more
+    // lines of these windows as moved, above and below the moved lines.
+    void acceptMovedLines(int first, int last, int top, int bottom, int shift)
+    {
+        const int height = last - first + 1;
+        // borders which stayed where they were on most of the lines
+        auto isBorderColumn = [&](int x) {
+            int borders = 0;
+            for (int y = first; y <= last; ++y) {
+                const int i = index(y, x);
+                borders += isBorder(_new[i]) && _new[i] == _old[i] ? 1 : 0;
+            }
+            return borders * 2 > height;
+        };
+
+        // A window moved if more of its lines show the text from where
+        // they came from than the old text in their place, and stayed if
+        // more of them show the old text. Otherwise it looks the same
+        // either way.
+        enum Motion { Stays, Same, Moves };
+        struct Band
+        {
+            int left;
+            int right;
+            Motion motion;
+        };
+        std::vector<Band> bands;
+        int count[3] = {0, 0, 0};
+        for (int x = 0; x < _columns;) {
+            if (isBorderColumn(x)) {
+                ++x;
+                continue;
+            }
+            const int left = x;
+            while (x < _columns && !isBorderColumn(x))
+                ++x;
+            const int right = x - 1;
+            int movedLines = 0;
+            int stayedLines = 0;
+            for (int y = first; y <= last; ++y) {
+                const bool fromSource = sameText(y, y + shift, left, right);
+                const bool inPlace = sameText(_new, y, _old, y, left, right);
+                movedLines += fromSource && !inPlace ? 1 : 0;
+                stayedLines += inPlace && !fromSource ? 1 : 0;
+            }
+            const Motion motion = movedLines > stayedLines ? Moves : stayedLines > movedLines ? Stays : Same;
+            bands.push_back({left, right, motion});
+            ++count[motion];
+        }
+        if (bands.size() < 2 || (count[Stays] == 0 && (count[Same] == 0 || count[Moves] == 0))) {
+            accept({top, bottom, 0, _columns - 1, shift});
+            return;
+        }
+
+        // Adjacent windows which moved make up one rectangle, with the
+        // borders between them and the windows which look the same.
+        computeMatches(shift);
+        size_t b = 0;
+        while (b < bands.size() && _result.size() < _maxRects) {
+            if (bands[b].motion != Moves) {
+                ++b;
+                continue;
+            }
+            size_t end = b;
+            for (size_t next = b + 1; next < bands.size() && bands[next].motion != Stays; ++next) {
+                if (bands[next].motion == Moves)
+                    end = next;
+            }
+            Area area;
+            area.top = first;
+            area.bottom = last;
+            area.left = bands[b].left;
+            area.right = bands[end].right;
+            ScrolledRect rect;
+            if (finalize(area, shift, rect))
+                accept(rect);
+            b = end + 1;
         }
     }
 
@@ -463,6 +548,15 @@ private:
         return false;
     }
 
+    bool lineBlank(int y, int left, int right) const
+    {
+        for (int x = left; x <= right; ++x) {
+            if (!isBlank(_new[index(y, x)]))
+                return false;
+        }
+        return true;
+    }
+
     bool lineMatches(int y, int left, int right) const
     {
         for (int x = left; x <= right; ++x) {
@@ -477,10 +571,16 @@ private:
     // columns which did not change.
     bool finalize(Area& area, int shift, ScrolledRect& out) const
     {
-        while (area.top > 0 && lineMatches(area.top - 1, area.left, area.right))
-            --area.top;
-        while (area.bottom + 1 < _lines && lineMatches(area.bottom + 1, area.left, area.right))
-            ++area.bottom;
+        // Blank lines match any other blank lines. At the edges of the
+        // area, they tell nothing about where the window ends.
+        for (int y = area.top - 1; y >= 0 && lineMatches(y, area.left, area.right); --y) {
+            if (!lineBlank(y, area.left, area.right))
+                area.top = y;
+        }
+        for (int y = area.bottom + 1; y < _lines && lineMatches(y, area.left, area.right); ++y) {
+            if (!lineBlank(y, area.left, area.right))
+                area.bottom = y;
+        }
 
         int top = area.top;
         int bottom = area.bottom;
@@ -631,39 +731,61 @@ private:
                 shifts.resize(MaxShifts);
         }
 
-        for (const auto& candidate : shifts) {
-            const int shift = candidate.first;
-            bool matchesValid = false;
-            int seeds = 0;
-            for (Anchor& seed : anchors) {
-                if (_result.size() >= _maxRects)
-                    return;
-                if (seed.shift != shift || seed.covered)
-                    continue;
-                if (seeds++ >= MaxSeedsPerShift)
-                    break;
-                if (!matchesValid) {
-                    computeMatches(shift);
-                    matchesValid = true;
-                }
+        // The rectangles grown from different anchors may overlap. The
+        // largest one is the window that scrolled, the smaller ones are
+        // likely parts of it, or coincidences next to it. Accept the
+        // largest rectangle first, and look for more in the rest of the
+        // image.
+        while (_result.size() < _maxRects) {
+            ScrolledRect best = {0, -1, 0, -1, 0};
+            long bestSize = 0;
+            long bestWeight = 0;
+            for (Anchor& a : anchors)
+                a.covered = false;
+            for (const auto& candidate : shifts) {
+                const int shift = candidate.first;
+                bool matchesValid = false;
+                int seeds = 0;
+                for (Anchor& seed : anchors) {
+                    if (seed.shift != shift || seed.covered)
+                        continue;
+                    if (_used[index(seed.line, seed.left)] || _used[index(seed.line, seed.right)]) {
+                        seed.covered = true;
+                        continue;
+                    }
+                    if (seeds++ >= MaxSeedsPerShift)
+                        break;
+                    if (!matchesValid) {
+                        computeMatches(shift);
+                        matchesValid = true;
+                    }
 
-                Area area;
-                seed.covered = true;
-                if (!growArea(seed, area))
-                    continue;
-                // Anchors inside the area would grow the same rectangle.
-                for (Anchor& a : anchors) {
-                    if (a.shift == shift && a.line >= area.top && a.line <= area.bottom
-                        && a.left >= area.left && a.right <= area.right)
-                        a.covered = true;
-                }
+                    Area area;
+                    seed.covered = true;
+                    if (!growArea(seed, area))
+                        continue;
+                    // Anchors inside the area would grow the same rectangle.
+                    for (Anchor& a : anchors) {
+                        if (a.shift == shift && a.line >= area.top && a.line <= area.bottom
+                            && a.left >= area.left && a.right <= area.right)
+                            a.covered = true;
+                    }
 
-                ScrolledRect rect;
-                if (finalize(area, shift, rect) && plausible(rect, area, anchors)) {
-                    accept(rect);
-                    matchesValid = false;
+                    ScrolledRect rect;
+                    if (!finalize(area, shift, rect) || !plausible(rect, area, anchors))
+                        continue;
+                    const long size = long(rect.bottom - rect.top + 1) * (rect.right - rect.left + 1);
+                    const long weight = evidence(rect.top, rect.left, rect.bottom, rect.right);
+                    if (size > bestSize || (size == bestSize && weight > bestWeight)) {
+                        best = rect;
+                        bestSize = size;
+                        bestWeight = weight;
+                    }
                 }
             }
+            if (bestSize == 0)
+                return;
+            accept(best);
         }
     }
 

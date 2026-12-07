@@ -57,7 +57,10 @@ struct ScrolledRect
  *
  * - If line identifiers of both images are given (see
  *   Screen::getLineIds()), lines which the terminal emulation moved by
- *   scrolling are known exactly. They form rectangles of the full width.
+ *   scrolling are known exactly. They form rectangles of the full width,
+ *   unless the application redrew windows next to the scrolled one in
+ *   their old place. Then only the windows, between borders, whose text
+ *   moved are part of the move.
  *
  * - Applications which draw side by side windows, like tmux panes or
  *   vertically split editor windows, cannot use the scrolling functions of
@@ -65,9 +68,10 @@ struct ScrolledRect
  *   moved text is then found by comparing the images: text which occurs
  *   only once in both images, at the same columns but on different lines,
  *   anchors a move. An anchor is grown into the largest rectangle whose
- *   text moved by the same number of lines, and the rectangle is accepted
- *   if the lines moved as a whole and the rectangle explains the changes
- *   around it.
+ *   text moved by the same number of lines, and the rectangle is a
+ *   candidate if the lines moved as a whole and the rectangle explains the
+ *   changes around it. The candidate with the largest area is accepted
+ *   first, and more are looked for in the rest of the image.
  *
  * - When paging, editors keep the last lines of the old page at the top of
  *   the new one, or the first lines at the bottom when paging backward.

@@ -341,6 +341,25 @@ private slots:
         QCOMPARE(describe(detect(before, after)), describe({}));
     }
 
+    // A clock stays in place next to the text of a window which scrolled.
+    // The rectangle grown from the long line, which is the most distinctive
+    // text, cannot include the clock's line, but the larger rectangle of
+    // the columns next to the clock covers all the lines of the window.
+    void largestRectangleFirst()
+    {
+        auto window = [](int first) {
+            QStringList rows;
+            for (int i = first; i < first + 12; ++i)
+                rows << textLine(i, i == 9 ? 29 : 20);
+            rows[4] = rows[4].leftJustified(22) + QStringLiteral("[12:00]");
+            return rows;
+        };
+        const QStringList left = repeatedCommands(lsBlock, 0, 12);
+        const Image before = textImage(sideBySide(left, window(0), 10), 41);
+        const Image after = textImage(sideBySide(left, window(1), 10), 41);
+        QCOMPARE(describe(detect(before, after)), describe({rect(0, 11, 11, 32, 1)}));
+    }
+
     void statusLineChangesWhilePaneScrolls()
     {
         const QStringList right = textLines(40, 11, 20);
@@ -517,6 +536,31 @@ private slots:
         const Image before = terminal.frame();
         terminal.feed(drawPane(21, 42));
         QCOMPARE(describe(detect(before, terminal.frame())), describe({rect(0, 8, 21, 38, 2)}));
+    }
+
+    // Emacs scrolls a window next to another one by deleting lines of the
+    // full width, and redraws the other window in its old place. Most of
+    // the lines of the other window are blank, which looks like they moved.
+    void emulationScrolledNextToRedrawnWindow()
+    {
+        auto drawLeft = [](int y) {
+            const QString text = y % 4 == 1 ? textLine(20 + y, 18) : QString();
+            return QStringLiteral("\x1b[%1;1H%2|").arg(y + 1).arg(text.leftJustified(19)).toUtf8();
+        };
+        auto drawRight = [](int y, int line) {
+            return QStringLiteral("\x1b[%1;21H%2").arg(y + 1).arg(textLine(line, 18)).toUtf8();
+        };
+        Terminal terminal(10, 40);
+        QByteArray screen;
+        for (int y = 0; y < 9; ++y)
+            screen += drawLeft(y) + drawRight(y, y);
+        terminal.feed(screen + "\x1b[10;1H[0] 0:bash*");
+        const Image before = terminal.frame();
+        QByteArray scroll = "\x1b[1;9r\x1b[1;1H\x1b[M\x1b[r";
+        for (int y = 0; y < 9; ++y)
+            scroll += drawLeft(y);
+        terminal.feed(scroll + drawRight(8, 9));
+        QCOMPARE(describe(detect(before, terminal.frame())), describe({rect(0, 8, 20, 37, 1)}));
     }
 
     // -- Performance on a large screen --
